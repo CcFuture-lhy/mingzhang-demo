@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>明账 · 线下门店经营核算台</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #FFFFFF;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+    .num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Cascadia Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .clean-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      outline: none;
+    }
+    .clean-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #1F3864;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(17, 24, 39, 0.25);
+      cursor: pointer;
+    }
+    .nav-scroll::-webkit-scrollbar { display: none; }
+    .nav-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 0.5; }
+  </style>
+</head>
+<body class="bg-white text-[#111827] antialiased min-h-screen">
+  <div class="min-h-screen flex flex-col md:flex-row bg-white">
+
+    <!-- ================================================================ -->
+    <!-- 左侧极简浅灰导航栏（与线上款统一品牌视觉语言） -->
+    <!-- ================================================================ -->
+    <aside class="w-full md:w-60 shrink-0 bg-[#F8F9FB] border-b md:border-b-0 md:border-r border-[#EAECEF] flex flex-col justify-between">
+      <div>
+        <div class="px-5 py-4 md:py-5 flex items-center justify-between md:block border-b border-[#EAECEF]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded bg-[#1F3864] flex items-center justify-center shrink-0">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2 6.5L3.4 2.5H12.6L14 6.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round" />
+                <path d="M3 6.5V13.5H13V6.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round" />
+                <rect x="6.5" y="9.2" width="3" height="4.3" fill="#FFFFFF" opacity="0.85" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-[#111827] leading-tight tracking-tight">明账 · 线下版</div>
+              <a href="./" class="text-xs text-[#1B4F8A] hover:underline leading-tight mt-0.5 inline-block">← 切换线上电商版</a>
+            </div>
+          </div>
+          <span class="md:hidden text-xs text-[#6B7280]">月度 30 日口径</span>
+        </div>
+
+        <nav class="nav-scroll flex md:flex-col gap-1 px-3 py-2.5 md:py-4 overflow-x-auto whitespace-nowrap">
+          <button data-nav="overview" type="button" class="side-nav flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer text-left">
+            <span class="nav-dot w-1.5 h-1.5 rounded-full shrink-0"></span>
+            <span>门店真账</span>
+          </button>
+          <button data-nav="ledger" type="button" class="side-nav flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer text-left">
+            <span class="nav-dot w-1.5 h-1.5 rounded-full shrink-0"></span>
+            <span>品项与渠道毛利</span>
+          </button>
+          <button data-nav="pricing" type="button" class="side-nav flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer text-left">
+            <span class="nav-dot w-1.5 h-1.5 rounded-full shrink-0"></span>
+            <span>定价与团购测算</span>
+          </button>
+          <button data-nav="materials" type="button" class="side-nav flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer text-left">
+            <span class="nav-dot w-1.5 h-1.5 rounded-full shrink-0"></span>
+            <span>原料损耗与采购</span>
+          </button>
+          <button data-nav="tax" type="button" class="side-nav flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium transition-colors cursor-pointer text-left">
+            <span class="nav-dot w-1.5 h-1.5 rounded-full shrink-0"></span>
+            <span>税务与申报备查</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- 侧栏底部：门店月度硬开销实时设定（房租 / 人工 / 水电 / 面积） -->
+      <div class="hidden md:block px-4 py-4 border-t border-[#EAECEF] space-y-2.5 text-xs">
+        <div class="font-medium text-[#111827]">门店月固定硬开销（元/月）</div>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="space-y-1">
+            <span class="text-[#6B7280]">房租物业</span>
+            <input id="in-rent" type="number" min="0" step="500" value="22000" class="w-full px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827] focus:border-[#1F3864] focus:outline-none" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[#6B7280]">员工薪资社保</span>
+            <input id="in-staff" type="number" min="0" step="500" value="36000" class="w-full px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827] focus:border-[#1F3864] focus:outline-none" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[#6B7280]">水电燃气杂费</span>
+            <input id="in-util" type="number" min="0" step="200" value="6800" class="w-full px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827] focus:border-[#1F3864] focus:outline-none" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-[#6B7280]">经营面积（㎡）</span>
+            <input id="in-area" type="number" min="5" step="5" value="85" class="w-full px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827] focus:border-[#1F3864] focus:outline-none" />
+          </label>
+        </div>
+        <div id="fixed-sum-note" class="text-[#6B7280] num">月固定合计 ¥ 64,800（¥ 2,160/天）</div>
+        <button id="btn-reset-all" type="button" class="w-full py-1.5 rounded border border-[#DCE0E6] bg-white text-[#525866] hover:text-[#111827] hover:border-[#B8C0CC] transition-colors cursor-pointer">
+          恢复示例门店数据
+        </button>
+      </div>
+    </aside>
+
+    <!-- ================================================================ -->
+    <!-- 右侧纯白主画布 -->
+    <!-- ================================================================ -->
+    <main class="flex-1 min-w-0 bg-white flex flex-col">
+      <header class="px-5 sm:px-8 py-4 border-b border-[#EAECEF] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 id="page-title" class="text-lg font-semibold text-[#111827] tracking-tight">门店真账</h1>
+          <p id="page-subtitle" class="text-xs text-[#6B7280] mt-0.5">统计周期：近 30 日月度实账 · 房租人工水电按各渠道实收占比分摊</p>
+        </div>
+
+        <div id="channel-tabs" class="inline-flex items-center p-0.5 rounded-md bg-[#F3F4F6] border border-[#EAECEF] self-start sm:self-auto overflow-x-auto max-w-full">
+          <button data-ch="all" type="button" class="ch-btn px-2.5 py-1 text-xs rounded font-medium transition-all cursor-pointer whitespace-nowrap">全店汇总</button>
+          <button data-ch="dinein" type="button" class="ch-btn px-2.5 py-1 text-xs rounded font-medium transition-all cursor-pointer whitespace-nowrap">堂食自提</button>
+          <button data-ch="delivery" type="button" class="ch-btn px-2.5 py-1 text-xs rounded font-medium transition-all cursor-pointer whitespace-nowrap">外卖平台</button>
+          <button data-ch="groupbuy" type="button" class="ch-btn px-2.5 py-1 text-xs rounded font-medium transition-all cursor-pointer whitespace-nowrap">团购核销</button>
+        </div>
+      </header>
+
+      <div class="px-5 sm:px-8 py-6 sm:py-7 max-w-5xl w-full space-y-8">
+
+        <!-- ============================================================ -->
+        <!-- VIEW 1：门店真账（月度利润穿透 + 每日保本线 + 三项硬成本铁律） -->
+        <!-- ============================================================ -->
+        <section id="view-overview" class="space-y-8">
+          <div id="overview-kpis" class="grid grid-cols-2 lg:grid-cols-4 border-y border-[#EAECEF] divide-y lg:divide-y-0 lg:divide-x divide-[#EAECEF]"></div>
+
+          <!-- 实体店三项成本健康铁律（房租 / 人工 / 食材损耗） -->
+          <div class="space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <h2 class="text-sm font-semibold text-[#111827]">实体门店三项成本健康线（占实收营业额比例）</h2>
+              <span class="text-xs text-[#6B7280]">餐饮/轻食参考警戒线：房租 ≤ 15% · 人工 ≤ 22% · 食材含损耗 ≤ 38%</span>
+            </div>
+            <div id="ratio-bars" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- 主角：月度利润穿透瀑布图 -->
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold text-[#111827]">门店月度利润穿透瀑布（单位：元）</h2>
+                <p id="wf-caption" class="text-xs text-[#6B7280] mt-0.5"></p>
+              </div>
+              <div class="flex items-center gap-4 text-xs text-[#6B7280]">
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#1F3864]"></i>标价流水</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#CBD5E1]"></i>经营支出</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#C04845]"></i>平台让利抽佣 / 亏损</span>
+                <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-xs inline-block bg-[#1D7A56]"></i>实得净利</span>
+              </div>
+            </div>
+
+            <div id="waterfall-svg-wrap" class="w-full overflow-x-auto pt-1"></div>
+            <div id="wf-drill-bar" class="px-3.5 py-2.5 rounded-md bg-[#F8F9FB] border border-[#EAECEF] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"></div>
+          </div>
+
+          <!-- 真实异常诊断清单 -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base font-semibold text-[#111827]">当前需要关注的门店经营异常</h2>
+              <span id="alert-count" class="text-xs text-[#6B7280] num"></span>
+            </div>
+            <div id="risk-list" class="border-t border-[#EAECEF] divide-y divide-[#EAECEF]"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- VIEW 2：品项与渠道毛利账本（行内编辑 + 新增 + CSV 导入导出） -->
+        <!-- ============================================================ -->
+        <section id="view-ledger" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2 flex-wrap">
+              <input id="ledger-search" type="text" placeholder="搜索菜品 / 套餐 / 编码…" class="px-3 py-1.5 text-xs rounded-md border border-[#DCE0E6] bg-white text-[#111827] placeholder:text-[#9CA3AF] w-48 focus:border-[#1F3864] focus:outline-none" />
+              <select id="ledger-filter" aria-label="状态筛选" class="px-2.5 py-1.5 text-xs rounded-md border border-[#DCE0E6] bg-white text-[#111827] focus:border-[#1F3864] focus:outline-none cursor-pointer">
+                <option value="all">全部品项</option>
+                <option value="loss">分摊后亏损项</option>
+                <option value="thin">单单毛利率 &lt; 35%</option>
+                <option value="star">主力高毛利项</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="btn-add-item" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md bg-[#1F3864] text-white hover:bg-[#172B4D] transition-colors cursor-pointer">
+                + 新增品项
+              </button>
+              <label class="px-3 py-1.5 text-xs font-medium rounded-md border border-[#DCE0E6] bg-white text-[#374151] hover:border-[#9CA3AF] transition-colors cursor-pointer">
+                导入 CSV
+                <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" />
+              </label>
+              <button id="btn-export-csv" type="button" class="px-3 py-1.5 text-xs font-medium rounded-md border border-[#DCE0E6] bg-white text-[#374151] hover:border-[#9CA3AF] transition-colors cursor-pointer">
+                导出核算表 CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="px-3.5 py-2.5 rounded-md bg-[#F8F9FB] border border-[#EAECEF] text-xs text-[#525866] leading-relaxed">
+            <strong class="text-[#111827] font-medium">核算口径：</strong>
+            单单实收 = 标价 − 满减/团购让利；单单贡献毛利 = 单单实收 − 食材×(1+损耗率) − 实收×平台扣点 − 餐盒包材 − 商家承担配送 − 摊销推广费；
+            <strong class="text-[#111827] font-medium">月实得净利 = 月贡献毛利 − 按实收权重分摊的房租/人工/水电</strong>。
+          </div>
+
+          <div class="w-full overflow-x-auto">
+            <table class="w-full text-xs border-collapse min-w-[880px]">
+              <thead>
+                <tr class="border-t border-b border-[#D5D9E0] text-[#525866]">
+                  <th class="py-3 pr-3 text-left font-medium">品项 / 渠道</th>
+                  <th class="py-3 px-2 text-right font-medium">标价（元）</th>
+                  <th class="py-3 px-2 text-right font-medium">单单实收（元）</th>
+                  <th class="py-3 px-2 text-right font-medium">食材含损（元）</th>
+                  <th class="py-3 px-2 text-right font-medium">佣金包配（元）</th>
+                  <th class="py-3 px-2 text-right font-medium">单单贡献（元）</th>
+                  <th class="py-3 px-2 text-right font-medium">贡献毛利率（%）</th>
+                  <th class="py-3 px-2 text-right font-medium">月实得净利（元）</th>
+                  <th class="py-3 pl-3 text-right font-medium">操作</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody" class="divide-y divide-[#EAECEF]"></tbody>
+              <tfoot id="ledger-tfoot"></tfoot>
+            </table>
+          </div>
+          <div id="csv-feedback" class="text-xs hidden"></div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- VIEW 3：定价与团购折扣测算（倒 U 型 + 产能封顶 + 连带加购测算） -->
+        <!-- ============================================================ -->
+        <section id="view-pricing" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#EAECEF]">
+            <div class="flex items-center gap-3 flex-wrap">
+              <label for="sim-item-select" class="text-xs font-medium text-[#525866]">选择测算品项</label>
+              <select id="sim-item-select" class="px-3 py-1.5 text-xs rounded-md border border-[#DCE0E6] bg-white text-[#111827] font-medium focus:border-[#1F3864] focus:outline-none cursor-pointer"></select>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-[#525866]">商圈价格敏感度：</span>
+              <div id="comp-mode-tabs" class="inline-flex p-0.5 rounded bg-[#F3F4F6] border border-[#EAECEF]">
+                <button data-comp="1" type="button" class="comp-btn px-2.5 py-1 rounded font-medium cursor-pointer">社区高敏感</button>
+                <button data-comp="2" type="button" class="comp-btn px-2.5 py-1 rounded font-medium cursor-pointer">常规商圈</button>
+                <button data-comp="3" type="button" class="comp-btn px-2.5 py-1 rounded font-medium cursor-pointer">口碑特色店</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            <div class="lg:col-span-7 space-y-3 min-w-0">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-semibold text-[#111827]">实收价变动 vs 月净利 &amp; 净利率（倒 U 型约束曲线）</h2>
+                  <p id="curve-sub" class="text-xs text-[#6B7280] mt-0.5"></p>
+                </div>
+                <div class="flex items-center gap-3.5 text-xs text-[#6B7280] shrink-0">
+                  <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-0.5 inline-block bg-[#1F3864]"></i>月净利（元）</span>
+                  <span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-0.5 inline-block border-t-2 border-dashed border-[#1D7A56]"></i>净利率（%）</span>
+                </div>
+              </div>
+
+              <div id="pricing-curve-wrap" class="w-full overflow-x-auto"></div>
+              <div id="curve-assumptions" class="px-3.5 py-2.5 rounded-md bg-[#F8F9FB] border border-[#EAECEF] text-xs text-[#525866] leading-relaxed"></div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-5 min-w-0">
+              <div class="space-y-4 pb-5 border-b border-[#EAECEF]">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-semibold text-[#111827]">定价与连带加购参数</span>
+                  <button id="btn-sim-reset" type="button" class="text-xs text-[#1B4F8A] hover:underline cursor-pointer">恢复当前基准</button>
+                </div>
+
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-[#374151]">测试实收价（打折 / 涨价）</span>
+                    <span id="lbl-sim-price" class="num font-semibold text-[#111827]"></span>
+                  </div>
+                  <input id="rng-price" type="range" min="-25" max="30" step="1" value="0" class="clean-range w-full" />
+                  <div class="flex justify-between text-[#868C98] num"><span>打 75 折</span><span>当前价 0%</span><span>涨价 +30%</span></div>
+                </div>
+
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-[#374151]">到店连带加购率（如加点饮品/小食）</span>
+                    <span id="lbl-sim-addon-rate" class="num font-semibold text-[#111827]">0%</span>
+                  </div>
+                  <input id="rng-addon-rate" type="range" min="0" max="60" step="5" value="0" class="clean-range w-full" />
+                </div>
+
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-[#374151]">单次连带加购贡献毛利（元）</span>
+                    <span id="lbl-sim-addon-profit" class="num font-semibold text-[#111827]">¥ 12</span>
+                  </div>
+                  <input id="rng-addon-profit" type="range" min="4" max="30" step="1" value="12" class="clean-range w-full" />
+                </div>
+              </div>
+
+              <div id="sim-metrics-panel" class="space-y-3 text-xs"></div>
+            </div>
+          </div>
+
+          <!-- 零假设硬算术红线 -->
+          <div class="pt-5 border-t border-[#EAECEF] space-y-3">
+            <div>
+              <h3 class="text-sm font-semibold text-[#111827]">严格会计红线（零弹性假设 · 纯算术确定值）</h3>
+              <p class="text-xs text-[#6B7280] mt-0.5">做美团/抖音团购或满减活动前，先看死这两条线：低于保本折扣即每核销 1 单倒贴真金白银</p>
+            </div>
+            <div id="hard-math-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- VIEW 4：原材料进销存与报损采购（受保质期约束，防买多过期全倒掉） -->
+        <!-- ============================================================ -->
+        <section id="view-materials" class="hidden space-y-6">
+          <div id="mat-kpis" class="grid grid-cols-1 sm:grid-cols-3 border-y border-[#EAECEF] divide-y sm:divide-y-0 sm:divide-x divide-[#EAECEF]"></div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-4 flex-wrap text-xs">
+              <label class="flex items-center gap-2 text-[#374151]">
+                <span>目标补货周期</span>
+                <input id="mat-target-days" type="number" min="2" max="30" step="1" value="7" class="w-16 px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827] text-right focus:border-[#1F3864] focus:outline-none" />
+                <span class="text-[#6B7280]">天（生鲜受保质期自动封顶）</span>
+              </label>
+              <label class="flex items-center gap-2 text-[#374151]">
+                <span>安全底线</span>
+                <input id="mat-safety-days" type="number" min="1" max="7" step="1" value="2" class="w-14 px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827] text-right focus:border-[#1F3864] focus:outline-none" />
+                <span class="text-[#6B7280]">天</span>
+              </label>
+            </div>
+
+            <button id="btn-gen-po" type="button" class="self-start sm:self-auto px-3.5 py-1.5 text-xs font-medium rounded-md bg-[#1F3864] text-white hover:bg-[#172B4D] transition-colors cursor-pointer">
+              生成今日原料采购单
+            </button>
+          </div>
+
+          <div class="px-3.5 py-2.5 rounded-md bg-[#F8F9FB] border border-[#EAECEF] text-xs text-[#525866]">
+            <strong class="text-[#111827] font-medium">生鲜防过期补货公式：</strong>
+            实际封顶备货天数 = min(目标补货周期, max(1, 保质期 − 1 天))；当可撑天数 &lt; 配送交期 + 安全底线触发急采；月报损金额 = 日均消耗 × 30 × 报损率 × 采购单价。
+          </div>
+
+          <div class="w-full overflow-x-auto">
+            <table class="w-full text-xs border-collapse min-w-[820px]">
+              <thead>
+                <tr class="border-t border-b border-[#D5D9E0] text-[#525866]">
+                  <th class="py-3 pr-3 text-left font-medium">原材料 / 耗材</th>
+                  <th class="py-3 px-2 text-right font-medium">现有库存</th>
+                  <th class="py-3 px-2 text-right font-medium">日均消耗</th>
+                  <th class="py-3 px-2 text-right font-medium">可撑（天）</th>
+                  <th class="py-3 px-2 text-right font-medium">保质期（天）</th>
+                  <th class="py-3 px-2 text-right font-medium">报损率（%）</th>
+                  <th class="py-3 px-2 text-right font-medium">月报损白扔（元）</th>
+                  <th class="py-3 px-2 text-right font-medium">建议采购</th>
+                  <th class="py-3 pl-3 text-left font-medium">状态诊断</th>
+                </tr>
+              </thead>
+              <tbody id="mat-tbody" class="divide-y divide-[#EAECEF]"></tbody>
+              <tfoot id="mat-tfoot"></tfoot>
+            </table>
+          </div>
+
+          <div id="po-box" class="hidden rounded-md border border-[#DCE0E6] bg-[#F8F9FB] p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[#111827]">今日原材料采购清单（可直接发给菜场 / 供应链供应商）</span>
+              <div class="flex items-center gap-2">
+                <button id="btn-copy-po" type="button" class="px-2.5 py-1 text-xs font-medium rounded border border-[#DCE0E6] bg-white text-[#1F3864] hover:border-[#1F3864] cursor-pointer">复制文本</button>
+                <button id="btn-close-po" type="button" class="px-2 py-1 text-xs text-[#6B7280] hover:text-[#111827] cursor-pointer">收起</button>
+              </div>
+            </div>
+            <pre id="po-text" class="text-xs num text-[#111827] bg-white border border-[#EAECEF] rounded p-3 overflow-x-auto whitespace-pre-wrap leading-relaxed m-0"></pre>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- VIEW 5：线下门店税务与申报备查（区分餐饮 6% vs 零售 13%，月/季/年） -->
+        <!-- ============================================================ -->
+        <section id="view-tax" class="hidden space-y-7">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-3 border-b border-[#EAECEF] text-xs">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-[#525866] font-medium">申报周期</span>
+              <div id="tax-period-tabs" class="inline-flex p-0.5 rounded-md bg-[#F3F4F6] border border-[#EAECEF]">
+                <button data-tperiod="month" type="button" class="tax-per-btn px-3 py-1 rounded font-medium cursor-pointer">月度（30 天）</button>
+                <button data-tperiod="quarter" type="button" class="tax-per-btn px-3 py-1 rounded font-medium cursor-pointer">季度（90 天）</button>
+                <button data-tperiod="year" type="button" class="tax-per-btn px-3 py-1 rounded font-medium cursor-pointer">年度汇算（365 天）</button>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-[#525866] font-medium">业态税率（一般纳税人）</span>
+              <div id="tax-biz-tabs" class="inline-flex p-0.5 rounded-md bg-[#F3F4F6] border border-[#EAECEF]">
+                <button data-tbiz="service6" type="button" class="tax-biz-btn px-2.5 py-1 rounded font-medium cursor-pointer">餐饮 / 生活服务（6%）</button>
+                <button data-tbiz="retail13" type="button" class="tax-biz-btn px-2.5 py-1 rounded font-medium cursor-pointer">实体商品零售（13%）</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tax-kpis" class="grid grid-cols-2 lg:grid-cols-4 border-y border-[#EAECEF] divide-y lg:divide-y-0 lg:divide-x divide-[#EAECEF]"></div>
+
+          <!-- 法定报税节奏表 -->
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <h2 id="tax-schedule-title" class="text-base font-semibold text-[#111827]">法定报税节奏明细（月报 / 季报 / 年汇算）</h2>
+              <span id="tax-period-hint" class="text-xs text-[#6B7280]"></span>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <table class="w-full text-xs border-collapse min-w-[700px]">
+                <thead>
+                  <tr class="border-t border-b border-[#D5D9E0] text-[#525866]">
+                    <th class="py-2.5 pr-3 text-left font-medium">税种 / 申报事项</th>
+                    <th class="py-2.5 px-2.5 text-left font-medium">法定周期</th>
+                    <th class="py-2.5 px-2.5 text-left font-medium">申报截止日（2026 规则）</th>
+                    <th class="py-2.5 px-2.5 text-left font-medium">当前视图状态</th>
+                    <th class="py-2.5 pl-2.5 text-right font-medium">本期推算金额（元）</th>
+                  </tr>
+                </thead>
+                <tbody id="tax-schedule-tbody" class="divide-y divide-[#EAECEF]"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 三条法定红线 -->
+          <div class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <h2 class="text-base font-semibold text-[#111827]">法定税务红线监控</h2>
+              <span class="text-xs text-[#6B7280]">口径依据：2026 现行优惠延续至 2027-12-31（1% 减按 / 季 30 万免征 / 小微 5% / 个体户 200 万内减半）</span>
+            </div>
+            <div id="tax-thresholds" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          </div>
+
+          <!-- 主体与拿票设置 vs 横向税负对比 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            <div class="lg:col-span-5 space-y-5 min-w-0">
+              <div class="space-y-2.5">
+                <div class="text-sm font-semibold text-[#111827]">当前门店主体与合规拿票率</div>
+                <div id="tax-entity-tabs" class="grid grid-cols-3 p-0.5 rounded-md bg-[#F3F4F6] border border-[#EAECEF] text-xs">
+                  <button data-entity="small_indiv" type="button" class="tax-ent-btn py-1.5 rounded font-medium cursor-pointer">小规模个体户</button>
+                  <button data-entity="small_corp" type="button" class="tax-ent-btn py-1.5 rounded font-medium cursor-pointer">小规模公司</button>
+                  <button data-entity="general" type="button" class="tax-ent-btn py-1.5 rounded font-medium cursor-pointer">一般纳税人</button>
+                </div>
+                <div id="tax-entity-warn" class="hidden px-3 py-2 rounded bg-[#FDF3F2] border border-[#F5C6C4] text-xs text-[#C04845] leading-relaxed"></div>
+              </div>
+
+              <div class="space-y-4 text-xs pt-1">
+                <div class="space-y-1.5">
+                  <div class="flex justify-between">
+                    <span class="text-[#374151]">食材 / 进货合规拿票率（防菜场白条无法抵扣）</span>
+                    <span id="lbl-tax-mat-inv" class="num font-semibold text-[#111827]">55%</span>
+                  </div>
+                  <input id="rng-tax-mat-inv" type="range" min="0" max="100" step="5" value="55" class="clean-range w-full" />
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex justify-between">
+                    <span class="text-[#374151]">房租 / 平台抽佣 / 耗材拿票率</span>
+                    <span id="lbl-tax-ops-inv" class="num font-semibold text-[#111827]">85%</span>
+                  </div>
+                  <input id="rng-tax-ops-inv" type="range" min="0" max="100" step="5" value="85" class="clean-range w-full" />
+                </div>
+
+                <div class="space-y-1.5">
+                  <div class="flex justify-between">
+                    <span class="text-[#374151]">小规模主动开专票占比（企业团建/对公餐费）</span>
+                    <span id="lbl-tax-spec-out" class="num font-semibold text-[#111827]">5%</span>
+                  </div>
+                  <input id="rng-tax-spec-out" type="range" min="0" max="50" step="5" value="5" class="clean-range w-full" />
+                </div>
+
+                <label class="flex items-center gap-2 text-[#525866] pt-1 cursor-pointer">
+                  <input id="chk-indiv-60k" type="checkbox" checked class="accent-[#1F3864] cursor-pointer" />
+                  <span>个体户扣除经营者年基本费用 6 万元（无其他工资综合所得时适用）</span>
+                </label>
+              </div>
+
+              <div id="tax-noinv-card" class="p-3.5 rounded-md bg-[#F8F9FB] border border-[#EAECEF] space-y-1.5 text-xs"></div>
+            </div>
+
+            <div class="lg:col-span-7 space-y-3 min-w-0">
+              <div class="flex items-center justify-between">
+                <h3 id="tax-compare-title" class="text-sm font-semibold text-[#111827]">同口径主体税负横向对比（单位：元）</h3>
+                <span class="text-xs text-[#6B7280]">附：小微/个体户享六税两费减半 6%</span>
+              </div>
+
+              <div class="w-full overflow-x-auto">
+                <table class="w-full text-xs border-collapse min-w-[560px]">
+                  <thead>
+                    <tr class="border-t border-b border-[#D5D9E0] text-[#525866]">
+                      <th class="py-2.5 pr-2 text-left font-medium">纳税主体类型</th>
+                      <th class="py-2.5 px-2 text-right font-medium">增值税</th>
+                      <th class="py-2.5 px-2 text-right font-medium">附加税</th>
+                      <th class="py-2.5 px-2 text-right font-medium">所得税</th>
+                      <th class="py-2.5 px-2 text-right font-medium">本期总税负</th>
+                      <th class="py-2.5 px-2 text-right font-medium">税后净利</th>
+                      <th class="py-2.5 pl-2 text-left font-medium">适用性判断</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tax-compare-tbody" class="divide-y divide-[#EAECEF]"></tbody>
+                </table>
+              </div>
+
+              <p class="text-xs text-[#6B7280] leading-relaxed">
+                注：实体餐饮/生活服务业一般纳税人适用 6% 销项税率（实体零售 13%），合规农产品采购可按 9% 抵扣进项；有限公司税后分红另涉 20% 个税，个体户完税后利润直接归个人。正式申报以国家电子税务局为准。
+              </p>
+            </div>
+          </div>
+
+          <!-- 申报自查与备查单 -->
+          <div class="pt-5 border-t border-[#EAECEF] space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-[#111827]">线下门店申报前自查清单与备查单</h3>
+                <p class="text-xs text-[#6B7280] mt-0.5">覆盖 POS 扫码收银、外卖核销收入、菜场采购凭证与员工工资个税申报</p>
+              </div>
+              <button id="btn-gen-tax-brief" type="button" class="self-start sm:self-auto px-3.5 py-1.5 text-xs font-medium rounded-md bg-[#1F3864] text-white hover:bg-[#172B4D] transition-colors cursor-pointer">
+                生成申报备查单
+              </button>
+            </div>
+
+            <div id="tax-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
+
+            <div id="tax-brief-box" class="hidden rounded-md border border-[#DCE0E6] bg-[#F8F9FB] p-4 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-[#111827]">线下门店申报备查单（发代账会计或对照电子税务局核对）</span>
+                <div class="flex items-center gap-2">
+                  <button id="btn-copy-tax-brief" type="button" class="px-2.5 py-1 text-xs font-medium rounded border border-[#DCE0E6] bg-white text-[#1F3864] hover:border-[#1F3864] cursor-pointer">复制文本</button>
+                  <button id="btn-close-tax-brief" type="button" class="px-2 py-1 text-xs text-[#6B7280] hover:text-[#111827] cursor-pointer">收起</button>
+                </div>
+              </div>
+              <pre id="tax-brief-text" class="text-xs num text-[#111827] bg-white border border-[#EAECEF] rounded p-3 overflow-x-auto whitespace-pre-wrap leading-relaxed m-0"></pre>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- 右侧纯白滑出抽屉：编辑 / 新增线下品项 -->
+  <!-- ================================================================ -->
+  <div id="drawer-backdrop" class="hidden fixed inset-0 bg-black/20 z-40"></div>
+  <div id="item-drawer" class="hidden fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-[#EAECEF] z-50 flex flex-col">
+    <div class="px-6 py-4 border-b border-[#EAECEF] flex items-center justify-between">
+      <div>
+        <h3 id="drawer-title" class="text-sm font-semibold text-[#111827]">编辑品项核算参数</h3>
+        <p class="text-xs text-[#6B7280] mt-0.5">保存后全店利润、每日保本线与税务测算同步更新</p>
+      </div>
+      <button id="btn-close-drawer" type="button" class="text-xs text-[#6B7280] hover:text-[#111827] px-2 py-1 cursor-pointer">关闭</button>
+    </div>
+
+    <form id="item-form" class="flex-1 overflow-y-auto px-6 py-5 space-y-4 text-xs">
+      <div class="grid grid-cols-2 gap-3">
+        <label class="space-y-1">
+          <span class="text-[#525866]">品项编码</span>
+          <input id="f-id" type="text" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827] focus:border-[#1F3864] focus:outline-none" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[#525866]">销售渠道</span>
+          <select id="f-channel" class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] bg-white text-[#111827] focus:border-[#1F3864] focus:outline-none">
+            <option value="dinein">堂食自提</option>
+            <option value="delivery">外卖平台</option>
+            <option value="groupbuy">团购核销</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="block space-y-1">
+        <span class="text-[#525866]">菜品 / 商品名称</span>
+        <input id="f-name" type="text" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] text-[#111827] focus:border-[#1F3864] focus:outline-none" />
+      </label>
+
+      <div class="grid grid-cols-2 gap-3">
+        <label class="space-y-1">
+          <span class="text-[#525866]">门市标价（元）</span>
+          <input id="f-listp" type="number" min="1" step="0.5" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[#525866]">单单让利 / 满减（元）</span>
+          <input id="f-disc" type="number" min="0" step="0.5" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <label class="space-y-1">
+          <span class="text-[#525866]">原材料成本（元/份）</span>
+          <input id="f-mat" type="number" min="0" step="0.1" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[#525866]">备货报损率（%）</span>
+          <input id="f-spoil" type="number" min="0" max="40" step="0.5" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <label class="space-y-1">
+          <span class="text-[#525866]">平台扣点（%）</span>
+          <input id="f-comm" type="number" min="0" max="40" step="0.5" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[#525866]">包材餐盒（元）</span>
+          <input id="f-pkg" type="number" min="0" step="0.1" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[#525866]">商家配送（元）</span>
+          <input id="f-deliv" type="number" min="0" step="0.1" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <label class="space-y-1">
+          <span class="text-[#525866]">近 30 日销量（份）</span>
+          <input id="f-qty" type="number" min="1" step="1" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+        <label class="space-y-1">
+          <span class="text-[#525866]">月度点金 / 达人推广（元）</span>
+          <input id="f-promo" type="number" min="0" step="50" required class="w-full px-2.5 py-1.5 rounded border border-[#DCE0E6] num text-[#111827]" />
+        </label>
+      </div>
+
+      <div id="drawer-preview" class="p-3.5 rounded-md bg-[#F8F9FB] border border-[#EAECEF] space-y-1.5"></div>
+    </form>
+
+    <div class="px-6 py-3.5 border-t border-[#EAECEF] flex items-center justify-between gap-2 bg-[#F8F9FB]">
+      <button id="btn-delete-item" type="button" class="px-3 py-1.5 text-xs text-[#C04845] hover:underline cursor-pointer">删除此品项</button>
+      <div class="flex items-center gap-2">
+        <button id="btn-cancel-drawer" type="button" class="px-3 py-1.5 text-xs rounded border border-[#DCE0E6] bg-white text-[#525866] cursor-pointer">取消</button>
+        <button id="btn-save-item" type="button" class="px-4 py-1.5 text-xs font-medium rounded bg-[#1F3864] text-white hover:bg-[#172B4D] cursor-pointer">保存并重算</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var CHANNEL_NAMES = {
+        all: '全店汇总',
+        dinein: '堂食自提',
+        delivery: '外卖平台',
+        groupbuy: '团购核销'
+      };
+
+      function defaultItems() {
+        return [
+          { id: 'DN-01', ch: 'dinein',   name: '招牌现烤牛肉饭套餐',         listP: 42,  disc: 0,    mat: 14.2, spoilPct: 3.0, pkg: 0.4, commPct: 0.0,  deliv: 0.0, qty: 920,  promo: 0 },
+          { id: 'DN-02', ch: 'dinein',   name: '手打柠檬茶 / 鲜果特饮',       listP: 19,  disc: 0,    mat: 4.2,  spoilPct: 4.5, pkg: 1.1, commPct: 0.0,  deliv: 0.0, qty: 1180, promo: 0 },
+          { id: 'DN-03', ch: 'dinein',   name: '双人轻食沙拉拼盘',           listP: 68,  disc: 0,    mat: 21.5, spoilPct: 6.0, pkg: 0.5, commPct: 0.0,  deliv: 0.0, qty: 310,  promo: 0 },
+          { id: 'DL-01', ch: 'delivery', name: '外卖 · 招牌牛肉饭（含满减）', listP: 44,  disc: 6.0,  mat: 14.2, spoilPct: 3.0, pkg: 2.4, commPct: 7.5,  deliv: 4.8, qty: 780,  promo: 2400 },
+          { id: 'DL-02', ch: 'delivery', name: '外卖 · 鸡胸能量碗',           listP: 38,  disc: 5.0,  mat: 12.0, spoilPct: 5.0, pkg: 2.2, commPct: 7.5,  deliv: 4.5, qty: 540,  promo: 1400 },
+          { id: 'DL-03', ch: 'delivery', name: '外卖 · 柠檬茶双杯组',         listP: 36,  disc: 4.0,  mat: 8.4,  spoilPct: 4.5, pkg: 2.6, commPct: 7.5,  deliv: 4.2, qty: 320,  promo: 600 },
+          { id: 'GB-01', ch: 'groupbuy', name: '抖音 · 29.9 元单人引流餐',    listP: 42,  disc: 12.1, mat: 14.2, spoilPct: 3.0, pkg: 0.4, commPct: 10.5, deliv: 0.0, qty: 460,  promo: 1200 },
+          { id: 'GB-02', ch: 'groupbuy', name: '美团 · 89 元双人正餐券',      listP: 118, disc: 29.0, mat: 35.0, spoilPct: 4.5, pkg: 0.6, commPct: 6.5,  deliv: 0.0, qty: 260,  promo: 800 }
+        ];
+      }
+
+      function defaultMaterials() {
+        return [
+          { id: 'RM-01', name: '谷饲冷鲜牛肉（切配装）', unit: 'kg', stock: 16,  dailyUse: 11.5, shelfDays: 4,  leadDays: 1, spoilPct: 3.2, unitCost: 68 },
+          { id: 'RM-02', name: '水培混合轻食生菜',       unit: 'kg', stock: 12,  dailyUse: 6.8,  shelfDays: 3,  leadDays: 1, spoilPct: 9.5, unitCost: 24 },
+          { id: 'RM-03', name: '冷链巴氏鲜牛奶',         unit: 'L',  stock: 28,  dailyUse: 14.0, shelfDays: 7,  leadDays: 1, spoilPct: 4.0, unitCost: 13.5 },
+          { id: 'RM-04', name: '香水柠檬（A 级鲜果）',   unit: 'kg', stock: 34,  dailyUse: 9.2,  shelfDays: 10, leadDays: 2, spoilPct: 5.5, unitCost: 19 },
+          { id: 'RM-05', name: '低温慢煮鸡胸肉（冻品）', unit: 'kg', stock: 42,  dailyUse: 5.4,  shelfDays: 45, leadDays: 2, spoilPct: 1.5, unitCost: 34 },
+          { id: 'RM-06', name: '降解外卖餐盒 + 保温袋',  unit: '套', stock: 310, dailyUse: 62.0, shelfDays: 180,leadDays: 3, spoilPct: 0.8, unitCost: 2.3 }
+        ];
+      }
+
+      var state = {
+        nav: 'overview',
+        channel: 'all',
+        rent: 22000,
+        staff: 36000,
+        util: 6800,
+        area: 85,
+        items: defaultItems(),
+        materials: defaultMaterials(),
+        drillCostKey: null,
+        ledgerSearch: '',
+        ledgerFilter: 'all',
+        simItemId: 'GB-01',
+        simComp: 2,
+        simPricePct: 0,
+        simAddonRate: 0,
+        simAddonProfit: 12,
+        matTargetDays: 7,
+        matSafetyDays: 2,
+        taxPeriod: 'quarter', // 'month' | 'quarter' | 'year'
+        taxBiz: 'service6',   // 'service6' | 'retail13'
+        taxEntity: 'small_indiv', // 线下单店最常见默认：小规模个体户
+        taxMatInvPct: 55,
+        taxOpsInvPct: 85,
+        taxSpecOutPct: 5,
+        taxIndivDeduct60k: true,
+        taxChecks: [false, false, false, false, false],
+        editingIndex: -1
+      };
+
+      // ================================================================
+      // 1. 线下门店严格月度财务核算引擎
+      // ================================================================
+      function getFixedTotal() {
+        return state.rent + state.staff + state.util;
+      }
+
+      function computeAllRows() {
+        var fixedTotal = getFixedTotal();
+        var totalRealAll = 0;
+        var pre = [];
+        for (var i = 0; i < state.items.length; i++) {
+          var it = state.items[i];
+          var realP = Math.max(0.5, it.listP - it.disc);
+          var listRev = it.listP * it.qty;
+          var discAmt = it.disc * it.qty;
+          var realRev = realP * it.qty;
+          totalRealAll += realRev;
+          pre.push({ it: it, idx: i, realP: realP, listRev: listRev, discAmt: discAmt, realRev: realRev });
+        }
+
+        var rows = [];
+        for (var j = 0; j < pre.length; j++) {
+          var p = pre[j];
+          var it = p.it;
+          var unitMatWithSpoil = it.mat * (1.0 + it.spoilPct / 100.0);
+          var matAmt = unitMatWithSpoil * it.qty;
+          var unitCommPkgDeliv = p.realP * (it.commPct / 100.0) + it.pkg + it.deliv;
+          var feeAmt = unitCommPkgDeliv * it.qty + it.promo;
+          var contrib = p.realRev - matAmt - feeAmt;
+          var unitContrib = it.qty > 0 ? contrib / it.qty : 0;
+          var contribMarginPct = p.realRev > 0 ? (contrib / p.realRev) * 100.0 : 0;
+
+          var share = totalRealAll > 0 ? (p.realRev / totalRealAll) : 0;
+          var rentAlloc = state.rent * share;
+          var staffAlloc = state.staff * share;
+          var utilAlloc = state.util * share;
+          var fixedAlloc = fixedTotal * share;
+
+          var netProfit = contrib - fixedAlloc;
+          var netMargin = p.realRev > 0 ? (netProfit / p.realRev) * 100.0 : 0;
+
+          // 最低保本实收价（不亏变动成本）：P*(1-comm) = mat*(1+spoil) + pkg + deliv + promo/qty
+          var unitPromo = it.qty > 0 ? it.promo / it.qty : 0;
+          var denom = Math.max(0.05, 1.0 - it.commPct / 100.0);
+          var minVarPrice = (unitMatWithSpoil + it.pkg + it.deliv + unitPromo) / denom;
+          var minDiscountFold = it.listP > 0 ? (minVarPrice / it.listP) * 10.0 : 10.0;
+
+          rows.push({
+            idx: p.idx,
+            it: it,
+            id: it.id,
+            name: it.name,
+            ch: it.ch,
+            chName: CHANNEL_NAMES[it.ch],
+            realP: p.realP,
+            listRev: p.listRev,
+            discAmt: p.discAmt,
+            realRev: p.realRev,
+            unitMatWithSpoil: unitMatWithSpoil,
+            matAmt: matAmt,
+            unitFeeAll: unitCommPkgDeliv + unitPromo,
+            feeAmt: feeAmt,
+            contrib: contrib,
+            unitContrib: unitContrib,
+            contribMarginPct: contribMarginPct,
+            rentAlloc: rentAlloc,
+            staffAlloc: staffAlloc,
+            utilAlloc: utilAlloc,
+            fixedAlloc: fixedAlloc,
+            netProfit: netProfit,
+            netMargin: netMargin,
+            minVarPrice: minVarPrice,
+            minDiscountFold: minDiscountFold
+          });
+        }
+        return rows;
+      }
+
+      function filterRowsByChannel(allRows, ch) {
+        if (ch === 'all') return allRows;
+        return allRows.filter(function (r) { return r.ch === ch; });
+      }
+
+      function sumRows(rows) {
+        var t = {
+          qty: 0, listRev: 0, discAmt: 0, realRev: 0,
+          matAmt: 0, feeAmt: 0, contrib: 0,
+          rentAlloc: 0, staffAlloc: 0, utilAlloc: 0, fixedAlloc: 0, netProfit: 0
+        };
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          t.qty += r.it.qty;
+          t.listRev += r.listRev;
+          t.discAmt += r.discAmt;
+          t.realRev += r.realRev;
+          t.matAmt += r.matAmt;
+          t.feeAmt += r.feeAmt;
+          t.contrib += r.contrib;
+          t.rentAlloc += r.rentAlloc;
+          t.staffAlloc += r.staffAlloc;
+          t.utilAlloc += r.utilAlloc;
+          t.fixedAlloc += r.fixedAlloc;
+          t.netProfit += r.netProfit;
+        }
+        t.contribRate = t.realRev > 0 ? (t.contrib / t.realRev) : 0;
+        t.netMargin = t.realRev > 0 ? (t.netProfit / t.realRev) * 100.0 : 0;
+        t.dailyRealRev = t.realRev / 30.0;
+        t.breakEvenDaily = t.contribRate > 0.01 ? (t.fixedAlloc / t.contribRate) / 30.0 : Infinity;
+        return t;
+      }
+
+      // ================================================================
+      // 2. 线下非线性定价 & 团购连带测算模型（含产能封顶 + 报损抬升 + 刚性房租）
+      // ================================================================
+      function evalOfflinePricing(row, pricePct, addonRatePct, addonProfit, compMode) {
+        var it = row.it;
+        var e1 = compMode === 1 ? 2.5 : (compMode === 2 ? 1.9 : 1.3);
+        var e2 = compMode === 1 ? 12.0 : (compMode === 2 ? 8.5 : 5.0);
+
+        var P0 = row.realP;
+        var P = Math.max(1.0, P0 * (1.0 + pricePct / 100.0));
+        var x = (P - P0) / P0;
+
+        // 降价受物理座位/后厨出餐产能上限封顶（最高 +65%）；涨价引发复购客非线性流失
+        var volMult;
+        if (x >= 0) {
+          volMult = Math.exp(-e1 * x - e2 * x * x);
+        } else {
+          volMult = 1.0 + 0.65 * (1.0 - Math.exp(e1 * x));
+        }
+
+        var Q = Math.max(1.0, it.qty * volMult);
+        // 销量下降时生鲜备货基数刚性导致报损率抬升（基准 0% 精确等于原报损率）
+        var spoil = it.spoilPct + 6.5 * Math.max(0.0, 1.0 - volMult);
+
+        var rev = Q * P;
+        var matAmt = Q * it.mat * (1.0 + spoil / 100.0);
+        var promoAdj = it.promo * (x >= 0 ? (0.65 + 0.35 * volMult) : 1.0);
+        var feeAmt = Q * (P * (it.commPct / 100.0) + it.pkg + it.deliv) + promoAdj;
+
+        // 到店连带加购毛利贡献（用于测算引流团购套餐能否靠加购救亏）
+        var addonContrib = Q * (addonRatePct / 100.0) * addonProfit;
+        var addonRev = addonContrib * 1.45; // 饮品/小食高毛利，反推约带入的加购营业额
+
+        var totalRev = rev + addonRev;
+        var net = rev - matAmt - feeAmt + addonContrib - row.fixedAlloc;
+        var margin = totalRev > 0 ? (net / totalRev) * 100.0 : 0;
+
+        return {
+          price: P,
+          qty: Q,
+          spoilPct: spoil,
+          rev: totalRev,
+          addonContrib: addonContrib,
+          fixed: row.fixedAlloc,
+          net: net,
+          margin: margin,
+          volMult: volMult
+        };
+      }
+
+      // ================================================================
+      // 3. 格式化工具（真减号 U+2212）
+      // ================================================================
+      function fmtYuan(n, plus) {
+        var abs = Math.abs(Math.round(n)).toLocaleString('en-US');
+        if (n < 0) return '\u2212\u00A5 ' + abs;
+        if (plus && n > 0) return '+\u00A5 ' + abs;
+        return '\u00A5 ' + abs;
+      }
+      function fmtInt(n) {
+        var abs = Math.abs(Math.round(n)).toLocaleString('en-US');
+        return n < 0 ? '\u2212' + abs : abs;
+      }
+      function fmtDec(n, d) {
+        var abs = Math.abs(n).toFixed(d === undefined ? 1 : d);
+        return n < 0 ? '\u2212' + abs : abs;
+      }
+      function fmtPct(n) {
+        return fmtDec(n, 1) + '%';
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      // ================================================================
+      // 4. VIEW 1：门店真账渲染
+      // ================================================================
+      function renderOverview(rows, agg) {
+        var area = Math.max(5, state.area);
+        var pingXiao = agg.realRev / area;
+        var dailyGap = agg.dailyRealRev - agg.breakEvenDaily;
+        var safeDaily = isFinite(agg.breakEvenDaily) && dailyGap >= 0;
+
+        var kpis = [
+          {
+            label: '月实收营业额（30 日）',
+            val: fmtYuan(agg.realRev),
+            col: '#111827',
+            sub: '日均 ' + fmtYuan(agg.dailyRealRev) + ' · 月坪效 ' + fmtInt(pingXiao) + ' 元/㎡'
+          },
+          {
+            label: '月实得净利润（扣完硬开销）',
+            val: fmtYuan(agg.netProfit),
+            col: agg.netProfit >= 0 ? '#1D7A56' : '#C04845',
+            sub: '净利率 ' + fmtPct(agg.netMargin) + ' · 固定摊销 ' + fmtYuan(agg.fixedAlloc)
+          },
+          {
+            label: '每日保本营业额（开门底线）',
+            val: isFinite(agg.breakEvenDaily) ? fmtYuan(agg.breakEvenDaily) : '无法保本',
+            col: safeDaily ? '#1F3864' : '#C04845',
+            sub: safeDaily
+              ? '当前日均高出保本线 +' + fmtYuan(dailyGap)
+              : '低于保本线 ' + fmtYuan(dailyGap) + ' · 开门即亏'
+          },
+          {
+            label: '渠道满减抽佣与配送总损耗',
+            val: fmtYuan(agg.discAmt + agg.feeAmt),
+            col: (agg.listRev > 0 && (agg.discAmt + agg.feeAmt) / agg.listRev > 0.22) ? '#C04845' : '#111827',
+            sub: '占标价流水 ' + (agg.listRev > 0 ? (((agg.discAmt + agg.feeAmt) / agg.listRev) * 100).toFixed(1) : '0.0') + '% · 共 ' + fmtInt(agg.qty) + ' 份'
+          }
+        ];
+
+        var kHtml = '';
+        for (var i = 0; i < kpis.length; i++) {
+          var k = kpis[i];
+          kHtml += ''
+            + '<div class="py-4 px-4 first:pl-0 last:pr-0 space-y-1.5">'
+            +   '<div class="text-xs text-[#6B7280]">' + k.label + '</div>'
+            +   '<div class="text-2xl font-semibold num tracking-tight" style="color:' + k.col + ';">' + k.val + '</div>'
+            +   '<div class="text-xs text-[#6B7280] leading-snug">' + k.sub + '</div>'
+            + '</div>';
+        }
+        document.getElementById('overview-kpis').innerHTML = kHtml;
+
+        // 三项实体成本铁律条
+        var rentPct = agg.realRev > 0 ? (agg.rentAlloc / agg.realRev) * 100 : 0;
+        var staffPct = agg.realRev > 0 ? (agg.staffAlloc / agg.realRev) * 100 : 0;
+        var matPct = agg.realRev > 0 ? (agg.matAmt / agg.realRev) * 100 : 0;
+        var rules = [
+          { title: '房租物业占比', val: rentPct, limit: 15, amt: agg.rentAlloc },
+          { title: '员工薪资社保占比', val: staffPct, limit: 22, amt: agg.staffAlloc },
+          { title: '原材料含损耗占比', val: matPct, limit: 38, amt: agg.matAmt }
+        ];
+        var rbHtml = '';
+        for (var r = 0; r < rules.length; r++) {
+          var ru = rules[r];
+          var over = ru.val > ru.limit;
+          var col = over ? '#C04845' : (ru.val > ru.limit * 0.88 ? '#C47615' : '#1F3864');
+          var barW = Math.min(100, Math.max(3, (ru.val / (ru.limit * 1.4)) * 100));
+          var markLeft = (1 / 1.4) * 100;
+          rbHtml += ''
+            + '<div class="p-3.5 rounded-md border border-[#EAECEF] bg-white space-y-2 text-xs">'
+            +   '<div class="flex items-center justify-between">'
+            +     '<span class="font-medium text-[#111827]">' + ru.title + '</span>'
+            +     '<span class="num font-semibold" style="color:' + col + ';">' + ru.val.toFixed(1) + '%</span>'
+            +   '</div>'
+            +   '<div class="relative w-full h-1.5 rounded-full bg-[#ECEFF3]">'
+            +     '<div class="h-full rounded-full" style="width:' + barW.toFixed(1) + '%;background:' + col + ';"></div>'
+            +     '<div class="absolute top-[-3px] w-0.5 h-3 bg-[#868C98]" style="left:' + markLeft.toFixed(1) + '%;" title="参考警戒线"></div>'
+            +   '</div>'
+            +   '<div class="flex justify-between text-[#6B7280] num"><span>' + fmtYuan(ru.amt) + '/月</span><span>' + (over ? '超警戒线 ' + ru.limit + '%' : '警戒线 ≤ ' + ru.limit + '%') + '</span></div>'
+            + '</div>';
+        }
+        document.getElementById('ratio-bars').innerHTML = rbHtml;
+
+        // 瀑布图
+        document.getElementById('wf-caption').textContent = CHANNEL_NAMES[state.channel]
+          + '：从 ' + fmtYuan(agg.listRev) + ' 标价流水逐项扣减让利、食材、抽佣包配与房租人工水电，最终落袋 ' + fmtYuan(agg.netProfit);
+
+        var steps = [
+          { key: 'listRev',    label: '标价流水',  val: agg.listRev,     kind: 'total' },
+          { key: 'discAmt',    label: '满减团购折', val: -agg.discAmt,    kind: 'cost' },
+          { key: 'matAmt',     label: '食材含损耗', val: -agg.matAmt,     kind: 'cost' },
+          { key: 'feeAmt',     label: '抽佣包材配', val: -agg.feeAmt,     kind: 'cost' },
+          { key: 'staffAlloc', label: '人工社保',  val: -agg.staffAlloc, kind: 'cost' },
+          { key: 'rentAlloc',  label: '房租物业',  val: -agg.rentAlloc,  kind: 'cost' },
+          { key: 'utilAlloc',  label: '水电杂费',  val: -agg.utilAlloc,  kind: 'cost' },
+          { key: 'netProfit',  label: '月实得净利', val: agg.netProfit,   kind: 'result' }
+        ];
+
+        var running = 0, minV = 0, maxV = Math.max(agg.listRev, 1000);
+        for (var s = 0; s < steps.length; s++) {
+          var st = steps[s];
+          if (st.kind === 'total') { st.y0 = 0; st.y1 = st.val; running = st.val; }
+          else if (st.kind === 'cost') { st.y0 = running; st.y1 = running + st.val; running = st.y1; }
+          else { st.y0 = 0; st.y1 = st.val; }
+          if (st.y0 < minV) minV = st.y0;
+          if (st.y1 < minV) minV = st.y1;
+          if (st.y0 > maxV) maxV = st.y0;
+          if (st.y1 > maxV) maxV = st.y1;
+        }
+
+        var yMax = maxV + maxV * 0.16;
+        var yMin = minV < 0 ? (minV - Math.abs(minV) * 0.35 - maxV * 0.08) : -maxV * 0.03;
+        var W = 820, H = 268, mL = 8, mR = 8, mT = 24, mB = 44;
+        var plotW = W - mL - mR, plotH = H - mT - mB;
+        function yPx(v) { return mT + ((yMax - v) / (yMax - yMin)) * plotH; }
+
+        var zeroY = yPx(0);
+        var slotW = plotW / steps.length;
+        var barW = Math.min(54, slotW * 0.54);
+
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full min-w-[640px] h-auto block" role="img" aria-label="门店利润穿透瀑布图">';
+        svg += '<line x1="' + mL + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W - mR) + '" y2="' + zeroY.toFixed(1) + '" stroke="#D5D9E0" stroke-width="1" />';
+
+        for (var j = 0; j < steps.length; j++) {
+          var b = steps[j];
+          var cx = mL + j * slotW + slotW * 0.5;
+          var x = cx - barW * 0.5;
+          var topY = Math.min(yPx(b.y0), yPx(b.y1));
+          var botY = Math.max(yPx(b.y0), yPx(b.y1));
+          var bh = Math.max(2.5, botY - topY);
+
+          var fill = '#CBD5E1';
+          if (b.kind === 'total') fill = '#1F3864';
+          else if (b.kind === 'result') fill = b.val >= 0 ? '#1D7A56' : '#C04845';
+          else if (b.key === 'discAmt' || b.key === 'feeAmt') fill = '#C04845';
+
+          var drillable = (b.key === 'discAmt' || b.key === 'matAmt' || b.key === 'feeAmt');
+          var isSel = state.drillCostKey === b.key;
+          var dim = (state.drillCostKey && !isSel && b.kind === 'cost') ? '0.42' : '1';
+          var clickAttr = drillable ? ' style="cursor:pointer" data-wf-key="' + b.key + '"' : '';
+
+          if (j < steps.length - 1) {
+            var nextX = mL + (j + 1) * slotW + slotW * 0.5 - barW * 0.5;
+            var ly = yPx(b.y1);
+            svg += '<line x1="' + (x + barW).toFixed(1) + '" y1="' + ly.toFixed(1) + '" x2="' + nextX.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="3,3" />';
+          }
+
+          svg += '<g' + clickAttr + ' opacity="' + dim + '">';
+          svg += '<rect x="' + x.toFixed(1) + '" y="' + topY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2.5" fill="' + fill + '"' + (isSel ? ' stroke="#111827" stroke-width="1.5"' : '') + ' />';
+          var lblY = (b.kind === 'result' && b.val < 0) ? (botY + 15) : (topY - 7);
+          var lblCol = b.kind === 'result' ? (b.val >= 0 ? '#1D7A56' : '#C04845') : '#111827';
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + lblY.toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="' + (b.kind !== 'cost' ? '600' : '500') + '" fill="' + lblCol + '" class="num">' + fmtInt(b.val) + '</text>';
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="12" fill="#374151">' + b.label + '</text>';
+          var pct = agg.listRev > 0 ? (Math.abs(b.val) / agg.listRev) * 100 : 0;
+          var pctTxt = b.kind === 'total' ? '100%' : ((b.kind === 'result' && b.val < 0) ? '\u2212' + pct.toFixed(1) + '%' : pct.toFixed(1) + '%');
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="#868C98" class="num">' + pctTxt + '</text>';
+          svg += '</g>';
+        }
+        svg += '</svg>';
+
+        var wrap = document.getElementById('waterfall-svg-wrap');
+        wrap.innerHTML = svg;
+        var gs = wrap.querySelectorAll('[data-wf-key]');
+        for (var g = 0; g < gs.length; g++) {
+          gs[g].addEventListener('click', function () {
+            var k = this.getAttribute('data-wf-key');
+            state.drillCostKey = (state.drillCostKey === k) ? null : k;
+            renderAll();
+          });
+        }
+
+        var drillBar = document.getElementById('wf-drill-bar');
+        var kNames = { discAmt: '满减与团购让利', matAmt: '食材含损耗', feeAmt: '平台抽佣、包材与配送' };
+        if (state.drillCostKey && kNames[state.drillCostKey]) {
+          var top = rows.slice().sort(function (a, b) { return b[state.drillCostKey] - a[state.drillCostKey]; }).slice(0, 2);
+          var txt = top.map(function (x) { return x.name + '（' + fmtYuan(x[state.drillCostKey]) + '）'; }).join('、');
+          drillBar.innerHTML = '<span class="text-[#111827]"><strong>' + kNames[state.drillCostKey] + '</strong>主要集中在：' + esc(txt) + '</span>'
+            + '<button id="btn-clear-wf" type="button" class="text-[#1B4F8A] hover:underline cursor-pointer shrink-0">取消选中</button>';
+          document.getElementById('btn-clear-wf').addEventListener('click', function () { state.drillCostKey = null; renderAll(); });
+        } else {
+          drillBar.innerHTML = '<span class="text-[#525866]">点击「满减团购折 / 食材 / 抽佣包材配」柱子可下钻定位品项；左侧栏可随时改房租、人工、水电和面积。</span>'
+            + '<button id="btn-go-ledger" type="button" class="text-[#1B4F8A] hover:underline cursor-pointer shrink-0">查看品项渠道毛利 →</button>';
+          document.getElementById('btn-go-ledger').addEventListener('click', function () { switchNav('ledger'); });
+        }
+
+        // 真实经营异常雷达
+        var alerts = [];
+        for (var a = 0; a < rows.length; a++) {
+          var row = rows[a];
+          if (row.netProfit < 0) {
+            alerts.push({
+              sev: 1,
+              tag: '渠道品项倒贴',
+              col: '#C04845',
+              title: row.name + '（' + row.chName + '）摊完房租人工月亏 ' + fmtYuan(row.netProfit),
+              detail: '单单实收 ' + fmtYuan(row.realP) + '，扣完食材抽佣包配仅剩贡献 ' + fmtYuan(row.unitContrib) + '（贡献率 ' + row.contribMarginPct.toFixed(1) + '%）。',
+              cta: '去测算调价 / 连带加购',
+              action: (function (id) { return function () { state.simItemId = id; state.simPricePct = 0; state.simAddonRate = 0; switchNav('pricing'); }; })(row.id)
+            });
+          }
+        }
+        // 原材料高损耗或急采异常
+        for (var m = 0; m < state.materials.length; m++) {
+          var mat = state.materials[m];
+          var days = mat.dailyUse > 0 ? mat.stock / mat.dailyUse : 99;
+          var monthWaste = mat.dailyUse * 30 * (mat.spoilPct / 100.0) * mat.unitCost;
+          if (days < mat.leadDays + state.matSafetyDays) {
+            alerts.push({
+              sev: 2,
+              tag: '原料断货预警',
+              col: '#C47615',
+              title: mat.name + ' 仅够撑 ' + days.toFixed(1) + ' 天（小于交期 + 安全底线）',
+              detail: '现有 ' + mat.stock + ' ' + mat.unit + '，日均消耗 ' + mat.dailyUse + ' ' + mat.unit + '，保质期 ' + mat.shelfDays + ' 天。',
+              cta: '去生成采购单',
+              action: function () { switchNav('materials'); }
+            });
+          } else if (mat.spoilPct >= 7.0) {
+            alerts.push({
+              sev: 3,
+              tag: '生鲜高报损',
+              col: '#C04845',
+              title: mat.name + ' 报损率达 ' + mat.spoilPct.toFixed(1) + '%，每月白扔 ' + fmtYuan(monthWaste),
+              detail: '保质期仅 ' + mat.shelfDays + ' 天，建议压缩单次采买量并改为高频小单配送。',
+              cta: '查看原料损耗',
+              action: function () { switchNav('materials'); }
+            });
+          }
+        }
+        alerts.sort(function (x, y) { return x.sev - y.sev; });
+        document.getElementById('alert-count').textContent = '共识别 ' + alerts.length + ' 项';
+
+        var rList = document.getElementById('risk-list');
+        if (alerts.length === 0) {
+          rList.innerHTML = '<div class="py-6 text-xs text-[#1D7A56]">当前渠道无倒贴品项或紧急原料异常。</div>';
+        } else {
+          var rHtml = '';
+          for (var u = 0; u < alerts.length; u++) {
+            var al = alerts[u];
+            rHtml += ''
+              + '<div class="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">'
+              +   '<div class="space-y-0.5 min-w-0">'
+              +     '<div class="flex items-center gap-2 flex-wrap">'
+              +       '<span class="text-xs font-semibold" style="color:' + al.col + ';">' + al.tag + '</span>'
+              +       '<span class="text-sm font-medium text-[#111827]">' + esc(al.title) + '</span>'
+              +     '</div>'
+              +     '<div class="text-xs text-[#6B7280]">' + esc(al.detail) + '</div>'
+              +   '</div>'
+              +   '<button data-alert-idx="' + u + '" type="button" class="alert-cta self-start sm:self-auto px-3 py-1.5 text-xs font-medium rounded border border-[#DCE0E6] bg-white text-[#1F3864] hover:border-[#1F3864] transition-colors cursor-pointer shrink-0">' + al.cta + '</button>'
+              + '</div>';
+          }
+          rList.innerHTML = rHtml;
+          var ctas = rList.querySelectorAll('.alert-cta');
+          for (var c = 0; c < ctas.length; c++) {
+            ctas[c].addEventListener('click', function () {
+              var idx = parseInt(this.getAttribute('data-alert-idx'), 10);
+              if (alerts[idx]) alerts[idx].action();
+            });
+          }
+        }
+      }
+
+      // ================================================================
+      // 5. VIEW 2：品项与渠道账本
+      // ================================================================
+      function renderLedger(rows) {
+        var kw = state.ledgerSearch.trim().toLowerCase();
+        var filtered = rows.filter(function (r) {
+          if (state.ledgerFilter === 'loss' && r.netProfit >= 0) return false;
+          if (state.ledgerFilter === 'thin' && r.contribMarginPct >= 35) return false;
+          if (state.ledgerFilter === 'star' && !(r.netProfit > 0 && r.contribMarginPct >= 55)) return false;
+          if (kw && r.name.toLowerCase().indexOf(kw) === -1 && r.id.toLowerCase().indexOf(kw) === -1) return false;
+          return true;
+        });
+
+        filtered.sort(function (a, b) { return a.netProfit - b.netProfit; });
+
+        var tbody = document.getElementById('ledger-tbody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-[#6B7280]">没有符合筛选条件的品项</td></tr>';
+          document.getElementById('ledger-tfoot').innerHTML = '';
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < filtered.length; i++) {
+          var r = filtered[i];
+          var netCol = r.netProfit < 0 ? '#C04845' : '#1D7A56';
+          var mgnCol = r.contribMarginPct < 35 ? '#C47615' : '#111827';
+          html += ''
+            + '<tr class="hover:bg-[#F8F9FB] transition-colors">'
+            +   '<td class="py-3 pr-3">'
+            +     '<div class="font-medium text-[#111827]">' + esc(r.name) + '</div>'
+            +     '<div class="text-[#868C98] num mt-0.5">' + esc(r.id) + ' · ' + r.chName + ' · 月售 ' + r.it.qty + ' 份</div>'
+            +   '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#525866]">' + r.it.listP.toFixed(1) + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#111827] font-medium">' + r.realP.toFixed(1) + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#111827]">' + r.unitMatWithSpoil.toFixed(1) + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#525866]">' + r.unitFeeAll.toFixed(1) + '</td>'
+            +   '<td class="py-3 px-2 text-right num font-medium" style="color:' + (r.unitContrib < 10 ? '#C04845' : '#111827') + ';">' + fmtDec(r.unitContrib, 1) + '</td>'
+            +   '<td class="py-3 px-2 text-right num" style="color:' + mgnCol + ';">' + r.contribMarginPct.toFixed(1) + '</td>'
+            +   '<td class="py-3 px-2 text-right num font-semibold" style="color:' + netCol + ';">' + fmtInt(r.netProfit) + '</td>'
+            +   '<td class="py-3 pl-3 text-right whitespace-nowrap space-x-2">'
+            +     '<button data-edit-idx="' + r.idx + '" type="button" class="btn-row-edit text-[#1B4F8A] hover:underline cursor-pointer">编辑</button>'
+            +     '<button data-sim-id="' + esc(r.id) + '" type="button" class="btn-row-sim text-[#525866] hover:text-[#111827] hover:underline cursor-pointer">测算</button>'
+            +   '</td>'
+            + '</tr>';
+        }
+        tbody.innerHTML = html;
+
+        var sub = sumRows(filtered);
+        document.getElementById('ledger-tfoot').innerHTML = ''
+          + '<tr class="border-t-2 border-[#111827] font-semibold text-[#111827]">'
+          +   '<td class="py-3 pr-3">合计（' + filtered.length + ' 个品项 · ' + fmtInt(sub.qty) + ' 份）</td>'
+          +   '<td class="py-3 px-2 text-right num text-[#868C98]">' + fmtInt(sub.listRev) + '</td>'
+          +   '<td class="py-3 px-2 text-right num">' + fmtInt(sub.realRev) + '</td>'
+          +   '<td class="py-3 px-2 text-right num">' + fmtInt(sub.matAmt) + '</td>'
+          +   '<td class="py-3 px-2 text-right num">' + fmtInt(sub.feeAmt) + '</td>'
+          +   '<td class="py-3 px-2 text-right num">' + fmtInt(sub.contrib) + '</td>'
+          +   '<td class="py-3 px-2 text-right num">' + (sub.contribRate * 100).toFixed(1) + '</td>'
+          +   '<td class="py-3 px-2 text-right num" style="color:' + (sub.netProfit >= 0 ? '#1D7A56' : '#C04845') + ';">' + fmtInt(sub.netProfit) + '</td>'
+          +   '<td class="py-3 pl-3 text-right font-normal text-[#868C98]">净利率 ' + fmtPct(sub.netMargin) + '</td>'
+          + '</tr>';
+
+        var editBtns = tbody.querySelectorAll('.btn-row-edit');
+        for (var e = 0; e < editBtns.length; e++) {
+          editBtns[e].addEventListener('click', function () { openDrawer(parseInt(this.getAttribute('data-edit-idx'), 10)); });
+        }
+        var simBtns = tbody.querySelectorAll('.btn-row-sim');
+        for (var s = 0; s < simBtns.length; s++) {
+          simBtns[s].addEventListener('click', function () {
+            state.simItemId = this.getAttribute('data-sim-id');
+            state.simPricePct = 0; state.simAddonRate = 0;
+            switchNav('pricing');
+          });
+        }
+      }
+
+      // ================================================================
+      // 6. VIEW 3：线下定价与团购测算（倒 U 型双曲线 + 连带加购）
+      // ================================================================
+      function renderPricing(allRows) {
+        var sel = document.getElementById('sim-item-select');
+        var curRow = null, optHtml = '';
+        for (var i = 0; i < allRows.length; i++) {
+          var r = allRows[i];
+          if (r.id === state.simItemId) curRow = r;
+          optHtml += '<option value="' + esc(r.id) + '">' + esc(r.name) + '（' + r.chName + ' · 实收 ¥ ' + r.realP.toFixed(1) + '）</option>';
+        }
+        if (!curRow && allRows.length > 0) { curRow = allRows[0]; state.simItemId = curRow.id; }
+        sel.innerHTML = optHtml;
+        sel.value = state.simItemId;
+        if (!curRow) return;
+
+        var cBtns = document.querySelectorAll('.comp-btn');
+        for (var c = 0; c < cBtns.length; c++) {
+          var v = parseInt(cBtns[c].getAttribute('data-comp'), 10);
+          cBtns[c].className = v === state.simComp
+            ? 'comp-btn px-2.5 py-1 rounded font-medium bg-white text-[#111827] shadow-xs cursor-pointer'
+            : 'comp-btn px-2.5 py-1 rounded font-medium text-[#6B7280] hover:text-[#111827] cursor-pointer';
+        }
+
+        document.getElementById('rng-price').value = state.simPricePct;
+        document.getElementById('rng-addon-rate').value = state.simAddonRate;
+        document.getElementById('rng-addon-profit').value = state.simAddonProfit;
+
+        var baseRes = evalOfflinePricing(curRow, 0, 0, state.simAddonProfit, state.simComp);
+        var curRes = evalOfflinePricing(curRow, state.simPricePct, state.simAddonRate, state.simAddonProfit, state.simComp);
+
+        document.getElementById('lbl-sim-price').textContent = '¥ ' + curRes.price.toFixed(1) + '（' + (state.simPricePct > 0 ? '+' : '') + state.simPricePct + '% · 标价 ' + ((curRes.price / curRow.it.listP) * 10).toFixed(1) + ' 折）';
+        document.getElementById('lbl-sim-addon-rate').textContent = state.simAddonRate + '%';
+        document.getElementById('lbl-sim-addon-profit').textContent = '¥ ' + state.simAddonProfit;
+
+        var pts = [], bestPt = null, minNet = Infinity, maxNet = -Infinity, minMgn = Infinity, maxMgn = -Infinity;
+        for (var pct = -25; pct <= 30; pct += 1) {
+          var sc = evalOfflinePricing(curRow, pct, state.simAddonRate, state.simAddonProfit, state.simComp);
+          sc.pct = pct;
+          pts.push(sc);
+          if (!bestPt || sc.net > bestPt.net) bestPt = sc;
+          if (sc.net < minNet) minNet = sc.net;
+          if (sc.net > maxNet) maxNet = sc.net;
+          if (sc.margin < minMgn) minMgn = sc.margin;
+          if (sc.margin > maxMgn) maxMgn = sc.margin;
+        }
+
+        var netRange = Math.max(maxNet - minNet, 1500);
+        var yNetMax = Math.max(maxNet + netRange * 0.22, 800);
+        var yNetMin = Math.min(minNet - netRange * 0.16, -600);
+        if (yNetMin < 0 && yNetMax < Math.abs(yNetMin) * 0.22) yNetMax = Math.abs(yNetMin) * 0.22;
+        var zeroRatio = yNetMax / (yNetMax - yNetMin);
+        var mgnTop = Math.max(maxMgn * 1.35, 18);
+        var mgnBot = Math.max(Math.abs(minMgn) * 1.25, 18);
+        var yMgnMax = Math.max(mgnTop, mgnBot * (zeroRatio / Math.max(1 - zeroRatio, 0.05)));
+        var yMgnMin = -yMgnMax * ((1 - zeroRatio) / zeroRatio);
+
+        var W = 560, H = 276, mL = 54, mR = 48, mT = 26, mB = 34;
+        var pW = W - mL - mR, pH = H - mT - mB;
+        function xPx(pct) { return mL + ((pct + 25) / 55.0) * pW; }
+        function yNetPx(v) { return mT + ((yNetMax - v) / (yNetMax - yNetMin)) * pH; }
+        function yMgnPx(v) {
+          var cl = Math.max(yMgnMin, Math.min(yMgnMax, v));
+          return mT + ((yMgnMax - cl) / (yMgnMax - yMgnMin)) * pH;
+        }
+
+        var zeroY = yNetPx(0);
+        var netPath = '', mgnPath = '';
+        for (var q = 0; q < pts.length; q++) {
+          var px = xPx(pts[q].pct).toFixed(1);
+          netPath += (q === 0 ? 'M' : 'L') + px + ',' + yNetPx(pts[q].net).toFixed(1);
+          mgnPath += (q === 0 ? 'M' : 'L') + px + ',' + yMgnPx(pts[q].margin).toFixed(1);
+        }
+
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="w-full min-w-[440px] h-auto block" role="img" aria-label="线下定价倒U型双曲线">';
+        if (zeroY < mT + pH) {
+          svg += '<rect x="' + mL + '" y="' + zeroY.toFixed(1) + '" width="' + pW + '" height="' + (mT + pH - zeroY).toFixed(1) + '" fill="#FDF3F2" />';
+        }
+        svg += '<line x1="' + mL + '" y1="' + zeroY.toFixed(1) + '" x2="' + (W - mR) + '" y2="' + zeroY.toFixed(1) + '" stroke="#C04845" stroke-width="1" stroke-dasharray="4,3" opacity="0.65" />';
+        svg += '<text x="' + (mL - 6) + '" y="' + (zeroY + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="#C04845" class="num">0</text>';
+        svg += '<text x="' + (W - mR + 6) + '" y="' + (zeroY + 4).toFixed(1) + '" text-anchor="start" font-size="12" fill="#C04845" class="num">0%</text>';
+        svg += '<text x="' + (mL - 6) + '" y="' + (mT + 10) + '" text-anchor="end" font-size="12" fill="#868C98" class="num">' + fmtInt(yNetMax) + '</text>';
+        svg += '<text x="' + (mL - 6) + '" y="' + (mT + pH) + '" text-anchor="end" font-size="12" fill="#868C98" class="num">' + fmtInt(yNetMin) + '</text>';
+        svg += '<text x="' + (W - mR + 6) + '" y="' + (mT + 10) + '" text-anchor="start" font-size="12" fill="#868C98" class="num">' + Math.round(yMgnMax) + '%</text>';
+
+        var xZero = xPx(0);
+        svg += '<line x1="' + xZero.toFixed(1) + '" y1="' + mT + '" x2="' + xZero.toFixed(1) + '" y2="' + (mT + pH) + '" stroke="#D5D9E0" stroke-width="1" stroke-dasharray="2,3" />';
+        svg += '<path d="' + mgnPath + '" fill="none" stroke="#1D7A56" stroke-width="1.8" stroke-dasharray="5,4" />';
+        svg += '<path d="' + netPath + '" fill="none" stroke="#1F3864" stroke-width="2.4" />';
+
+        var bx = xPx(bestPt.pct), by = yNetPx(bestPt.net);
+        svg += '<circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="4" fill="#FFFFFF" stroke="#1F3864" stroke-width="2" />';
+        var bAnchor = bx > W - 155 ? 'end' : 'start';
+        var bDx = bAnchor === 'end' ? -8 : 8;
+        svg += '<text x="' + (bx + bDx).toFixed(1) + '" y="' + Math.max(mT + 12, by - 8).toFixed(1) + '" text-anchor="' + bAnchor + '" font-size="12" font-weight="600" fill="#1F3864" class="num">净利峰值 ¥' + bestPt.price.toFixed(1) + ' (' + fmtInt(bestPt.net) + ')</text>';
+
+        var cx = xPx(state.simPricePct), cyNet = yNetPx(curRes.net), cyMgn = yMgnPx(curRes.margin);
+        svg += '<line x1="' + cx.toFixed(1) + '" y1="' + mT + '" x2="' + cx.toFixed(1) + '" y2="' + (mT + pH) + '" stroke="#1F3864" stroke-width="1" opacity="0.28" />';
+        svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cyMgn.toFixed(1) + '" r="4" fill="#1D7A56" stroke="#FFFFFF" stroke-width="1.5" />';
+        svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cyNet.toFixed(1) + '" r="5" fill="#1F3864" stroke="#FFFFFF" stroke-width="2" />';
+
+        var ticks = [-25, -15, 0, 10, 20, 30];
+        for (var t = 0; t < ticks.length; t++) {
+          var tk = ticks[t];
+          var tx = xPx(tk);
+          svg += '<text x="' + tx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" fill="' + (tk === 0 ? '#111827' : '#868C98') + '" class="num">¥' + (curRow.realP * (1 + tk / 100)).toFixed(1) + '</text>';
+        }
+        svg += '</svg>';
+        document.getElementById('pricing-curve-wrap').innerHTML = svg;
+
+        document.getElementById('curve-sub').textContent = '低价打折受物理座位/出餐产能封顶，高价引发客流流失 + 生鲜备货报损抬头 + 房租人工刚性摊销，净利与净利率呈双边倒 U 型';
+        document.getElementById('curve-assumptions').innerHTML = '<strong class="text-[#111827]">透明约束假设：</strong>'
+          + '降价增单受物理产能封顶（上限 +65%）；房租/人工/水电摊销 ' + fmtYuan(curRow.fixedAlloc) + '/月不随客流缩减；销量跌落时生鲜日备货报损率同步抬升。'
+          + (curRow.netProfit < 0 && state.simAddonRate === 0 ? ' <strong class="text-[#C04845]">提示：该引流品当前单卖倒贴，可拉动右侧「连带加购率」测算需要多少加购才能扭亏。</strong>' : '');
+
+        var dNet = curRes.net - baseRes.net;
+        var dMgn = curRes.margin - baseRes.margin;
+        document.getElementById('sim-metrics-panel').innerHTML = ''
+          + '<div class="grid grid-cols-2 gap-3">'
+          +   '<div class="p-3.5 rounded-md bg-[#F8F9FB] border border-[#EAECEF] space-y-1">'
+          +     '<div class="text-[#6B7280]">模拟月实得净利</div>'
+          +     '<div class="text-xl font-semibold num" style="color:' + (curRes.net >= 0 ? '#1D7A56' : '#C04845') + ';">' + fmtYuan(curRes.net) + '</div>'
+          +     '<div class="num" style="color:' + (dNet >= 0 ? '#1D7A56' : '#C04845') + ';">较基准 ' + fmtYuan(dNet, true) + '</div>'
+          +   '</div>'
+          +   '<div class="p-3.5 rounded-md bg-[#F8F9FB] border border-[#EAECEF] space-y-1">'
+          +     '<div class="text-[#6B7280]">模拟实得净利率</div>'
+          +     '<div class="text-xl font-semibold num" style="color:' + (curRes.margin >= 0 ? '#1D7A56' : '#C04845') + ';">' + fmtPct(curRes.margin) + '</div>'
+          +     '<div class="num" style="color:' + (dMgn >= 0 ? '#1D7A56' : '#C04845') + ';">较基准 ' + (dMgn >= 0 ? '+' : '') + fmtDec(dMgn, 1) + ' pp</div>'
+          +   '</div>'
+          + '</div>'
+          + '<div class="border-t border-[#EAECEF] pt-3 space-y-2 text-xs">'
+          +   '<div class="flex justify-between"><span class="text-[#525866]">预估月销量（受产能上限约束）</span><span class="num text-[#111827]">' + Math.round(curRes.qty) + ' 份（基准 ' + curRow.it.qty + ' 份）</span></div>'
+          +   '<div class="flex justify-between"><span class="text-[#525866]">预估生鲜备货报损率</span><span class="num text-[#111827]">' + curRes.spoilPct.toFixed(1) + '%（基准 ' + curRow.it.spoilPct.toFixed(1) + '%）</span></div>'
+          +   '<div class="flex justify-between"><span class="text-[#525866]">连带加购带来月毛利</span><span class="num text-[#1D7A56]">' + fmtYuan(curRes.addonContrib, true) + '</span></div>'
+          +   '<div class="flex justify-between"><span class="text-[#525866]">每份分摊房租人工水电</span><span class="num text-[#111827]">' + fmtYuan(curRes.fixed / Math.max(curRes.qty, 1)) + '（基准 ' + fmtYuan(curRow.fixedAlloc / curRow.it.qty) + '）</span></div>'
+          + '</div>';
+
+        // 零假设硬算术红线
+        var unitVarCost = curRow.it.mat * (1 + curRes.spoilPct / 100) + curRow.it.pkg + curRow.it.deliv + (curRow.it.promo / Math.max(curRow.it.qty, 1));
+        var unitContribAtP = curRes.price * (1 - curRow.it.commPct / 100) - unitVarCost + (state.simAddonRate / 100) * state.simAddonProfit;
+        var beQtyMonth = unitContribAtP > 0.5 ? Math.ceil(curRow.fixedAlloc / unitContribAtP) : Infinity;
+
+        document.getElementById('hard-math-grid').innerHTML = ''
+          + '<div class="p-3.5 rounded-md border border-[#EAECEF] bg-white space-y-1">'
+          +   '<div class="text-xs text-[#6B7280]">变动成本保本底价</div>'
+          +   '<div class="text-lg font-semibold num text-[#1F3864]">¥ ' + curRow.minVarPrice.toFixed(1) + '</div>'
+          +   '<div class="text-xs text-[#868C98]">最低不亏约 ' + curRow.minDiscountFold.toFixed(1) + ' 折</div>'
+          + '</div>'
+          + '<div class="p-3.5 rounded-md border border-[#EAECEF] bg-white space-y-1">'
+          +   '<div class="text-xs text-[#6B7280]">当前测试单份贡献</div>'
+          +   '<div class="text-lg font-semibold num" style="color:' + (unitContribAtP >= 0 ? '#1D7A56' : '#C04845') + ';">' + fmtYuan(unitContribAtP) + '</div>'
+          +   '<div class="text-xs text-[#868C98]">含连带加购摊入</div>'
+          + '</div>'
+          + '<div class="p-3.5 rounded-md border border-[#EAECEF] bg-white space-y-1">'
+          +   '<div class="text-xs text-[#6B7280]">覆盖月固定摊销需卖</div>'
+          +   '<div class="text-lg font-semibold num text-[#111827]">' + (isFinite(beQtyMonth) ? (beQtyMonth + ' 份/月') : '无法回本') + '</div>'
+          +   '<div class="text-xs text-[#868C98]">日均 ' + (isFinite(beQtyMonth) ? Math.ceil(beQtyMonth / 30) + ' 份/天' : '—') + '</div>'
+          + '</div>'
+          + '<div class="p-3.5 rounded-md border border-[#EAECEF] bg-white space-y-1">'
+          +   '<div class="text-xs text-[#6B7280]">该品项月固定摊销</div>'
+          +   '<div class="text-lg font-semibold num text-[#111827]">' + fmtYuan(curRow.fixedAlloc) + '</div>'
+          +   '<div class="text-xs text-[#868C98]">房租+人工+水电分摊</div>'
+          + '</div>';
+      }
+
+      // ================================================================
+      // 7. VIEW 4：原材料损耗与受保质期约束的采购单
+      // ================================================================
+      function renderMaterials() {
+        var totalInvVal = 0, totalMonthWaste = 0, urgentCount = 0, totalPoCash = 0;
+        var enriched = [];
+        for (var i = 0; i < state.materials.length; i++) {
+          var m = state.materials[i];
+          var daysLeft = m.dailyUse > 0 ? m.stock / m.dailyUse : 99;
+          var capDays = Math.min(state.matTargetDays, Math.max(1, m.shelfDays - 1));
+          var cappedByShelf = state.matTargetDays > (m.shelfDays - 1);
+          var needQty = Math.max(0, Math.ceil(m.dailyUse * (m.leadDays + capDays) - m.stock));
+          var poCash = needQty * m.unitCost;
+          var invVal = m.stock * m.unitCost;
+          var monthWaste = m.dailyUse * 30 * (m.spoilPct / 100.0) * m.unitCost;
+          var isUrgent = daysLeft < (m.leadDays + state.matSafetyDays);
+          var highSpoil = m.spoilPct >= 7.0;
+
+          totalInvVal += invVal;
+          totalMonthWaste += monthWaste;
+          if (isUrgent) urgentCount++;
+          totalPoCash += poCash;
+          enriched.push({
+            m: m, daysLeft: daysLeft, capDays: capDays, cappedByShelf: cappedByShelf,
+            needQty: needQty, poCash: poCash, invVal: invVal, monthWaste: monthWaste,
+            isUrgent: isUrgent, highSpoil: highSpoil
+          });
+        }
+
+        document.getElementById('mat-kpis').innerHTML = ''
+          + '<div class="py-4 px-4 first:pl-0 space-y-1">'
+          +   '<div class="text-xs text-[#6B7280]">现有原材料库存货值</div>'
+          +   '<div class="text-2xl font-semibold num text-[#111827]">' + fmtYuan(totalInvVal) + '</div>'
+          +   '<div class="text-xs text-[#6B7280]">含冷鲜食材与外卖包材 共 ' + state.materials.length + ' 项</div>'
+          + '</div>'
+          + '<div class="py-4 px-4 space-y-1">'
+          +   '<div class="text-xs text-[#6B7280]">每月因报损/过期白扔</div>'
+          +   '<div class="text-2xl font-semibold num text-[#C04845]">' + fmtYuan(totalMonthWaste) + '</div>'
+          +   '<div class="text-xs text-[#6B7280] num">折合全年浪费 ' + fmtYuan(totalMonthWaste * 12) + '</div>'
+          + '</div>'
+          + '<div class="py-4 px-4 last:pr-0 space-y-1">'
+          +   '<div class="text-xs text-[#6B7280]">急采预警 / 今日建议采购额</div>'
+          +   '<div class="text-2xl font-semibold num" style="color:' + (urgentCount > 0 ? '#C04845' : '#1D7A56') + ';">' + urgentCount + ' 项 · ' + fmtYuan(totalPoCash) + '</div>'
+          +   '<div class="text-xs text-[#6B7280]">已按生鲜保质期自动防超买</div>'
+          + '</div>';
+
+        enriched.sort(function (a, b) { return a.daysLeft - b.daysLeft; });
+
+        var html = '';
+        for (var j = 0; j < enriched.length; j++) {
+          var x = enriched[j], m = x.m;
+          var diagTxt = x.isUrgent ? '紧急采买' : (x.highSpoil ? '报损偏高' : (x.cappedByShelf ? '保质期封顶采买' : '库存健康'));
+          var diagCol = x.isUrgent ? '#C04845' : (x.highSpoil ? '#C04845' : (x.cappedByShelf ? '#C47615' : '#1D7A56'));
+          html += ''
+            + '<tr class="hover:bg-[#F8F9FB]">'
+            +   '<td class="py-3 pr-3"><div class="font-medium text-[#111827]">' + esc(m.name) + '</div><div class="text-[#868C98] num">' + esc(m.id) + ' · 单价 ¥' + m.unitCost + '/' + m.unit + '</div></td>'
+            +   '<td class="py-3 px-2 text-right num text-[#111827]">' + m.stock + ' ' + m.unit + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#525866]">' + m.dailyUse.toFixed(1) + ' ' + m.unit + '</td>'
+            +   '<td class="py-3 px-2 text-right num font-medium" style="color:' + (x.isUrgent ? '#C04845' : '#111827') + ';">' + x.daysLeft.toFixed(1) + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#6B7280]">' + m.shelfDays + '</td>'
+            +   '<td class="py-3 px-2 text-right num" style="color:' + (x.highSpoil ? '#C04845' : '#111827') + ';font-weight:' + (x.highSpoil ? '600' : '400') + ';">' + m.spoilPct.toFixed(1) + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#C04845]">' + fmtInt(x.monthWaste) + '</td>'
+            +   '<td class="py-3 px-2 text-right num font-semibold text-[#1F3864]">' + (x.needQty > 0 ? (x.needQty + ' ' + m.unit) : '0') + '</td>'
+            +   '<td class="py-3 pl-3 text-left font-medium" style="color:' + diagCol + ';">' + diagTxt + '</td>'
+            + '</tr>';
+        }
+        document.getElementById('mat-tbody').innerHTML = html;
+
+        document.getElementById('mat-tfoot').innerHTML = ''
+          + '<tr class="border-t-2 border-[#111827] font-semibold text-[#111827]">'
+          +   '<td class="py-3 pr-3">合计（' + state.materials.length + ' 项原料耗材）</td>'
+          +   '<td colspan="5" class="py-3 px-2 text-right text-[#868C98] font-normal">防过期封顶：单次采买不超过保质期 − 1 天</td>'
+          +   '<td class="py-3 px-2 text-right num text-[#C04845]">' + fmtInt(totalMonthWaste) + '</td>'
+          +   '<td class="py-3 px-2 text-right num">' + fmtYuan(totalPoCash) + '</td>'
+          +   '<td class="py-3 pl-3"></td>'
+          + '</tr>';
+
+        state._lastPoRows = enriched.filter(function (x) { return x.needQty > 0; });
+      }
+
+      // ================================================================
+      // 8. VIEW 5：线下门店税务引擎（餐饮服务 6% vs 实体零售 13%，月/季/年）
+      // ================================================================
+      function calcIndivBusinessTax(annualTaxable) {
+        if (annualTaxable <= 0) return 0;
+        var raw = 0;
+        if (annualTaxable <= 30000) raw = annualTaxable * 0.05;
+        else if (annualTaxable <= 90000) raw = annualTaxable * 0.10 - 1500;
+        else if (annualTaxable <= 300000) raw = annualTaxable * 0.20 - 10500;
+        else if (annualTaxable <= 500000) raw = annualTaxable * 0.30 - 40500;
+        else raw = annualTaxable * 0.35 - 65500;
+        var relief = raw * (Math.min(annualTaxable, 2000000) / annualTaxable) * 0.5;
+        return Math.max(0, raw - relief);
+      }
+
+      function computeOfflineTax(agg, entity, bizType, matInvPct, opsInvPct, specOutPct, deduct60k) {
+        // agg 为月度 30 天实账，先折算标准季度（90 天 = ×3）与年度（365 天 = ×365/30）
+        var qMult = 3.0;
+        var yMult = 365.0 / 30.0;
+        var matInv = matInvPct / 100.0;
+        var opsInv = opsInvPct / 100.0;
+        var specRatio = specOutPct / 100.0;
+
+        var qSales = agg.realRev * qMult;
+        var ySales = agg.realRev * yMult;
+        var qMat = agg.matAmt * qMult;
+        var qFee = agg.feeAmt * qMult;
+        var qRent = agg.rentAlloc * qMult;
+        var qStaff = agg.staffAlloc * qMult; // 合法申报工资个税/工资表可税前扣除（不涉增值税进项）
+        var qUtil = agg.utilAlloc * qMult;
+        var qPreTaxNet = agg.netProfit * qMult;
+
+        // 工资薪金按 95% 合规入账，食材按 matInv，房租抽佣水电按 opsInv
+        var qNoInvCost = qMat * (1 - matInv) + (qFee + qRent + qUtil) * (1 - opsInv) + qStaff * 0.05;
+
+        if (entity === 'general') {
+          var outRate = bizType === 'service6' ? 0.06 : 0.13;
+          var matInRate = bizType === 'service6' ? 0.09 : 0.13; // 餐饮合规农产品 9% 抵扣，零售商品进货 13%
+          var qExVat = qSales / (1 + outRate);
+          var yExVat = ySales / (1 + outRate);
+          var qOutVat = qExVat * outRate;
+          var qInVat = (qMat * matInv / (1 + matInRate)) * matInRate
+                     + (qRent * opsInv / 1.09) * 0.09
+                     + ((qFee + qUtil) * opsInv / 1.06) * 0.06;
+          var qVat = Math.max(0, qOutVat - qInVat);
+          var qExDeduct = (qMat * matInv / (1 + matInRate))
+                        + (qRent * opsInv / 1.09)
+                        + ((qFee + qUtil) * opsInv / 1.06)
+                        + (qStaff * 0.95);
+          var estYT = Math.max(0, (qExVat - qExDeduct - qVat * 0.06) * (365.0 / 90.0));
+          var qSur = qVat * (estYT <= 3000000 ? 0.06 : 0.12);
+          var qTaxable = Math.max(0, qExVat - qExDeduct - qSur);
+          var yTaxable = qTaxable * (365.0 / 90.0);
+          var yCit = yTaxable <= 3000000 ? (yTaxable * 0.05) : (yTaxable * 0.25);
+          var qInc = yCit * (90.0 / 365.0);
+          var qTotal = qVat + qSur + qInc;
+          return {
+            entity: entity, label: '一般纳税人有限公司',
+            qExVat: qExVat, yExVat: yExVat, qVat: qVat, qOutVat: qOutVat, qInVat: qInVat,
+            qSur: qSur, qInc: qInc, qTotal: qTotal, qTaxable: qTaxable, yTaxable: yTaxable,
+            qPreTaxNet: qPreTaxNet, qAfterTaxNet: qPreTaxNet - qTotal, qNoInvCost: qNoInvCost,
+            over500w: false, over30w: false, over300wProfit: yTaxable > 3000000, validForScale: true,
+            statusNote: bizType === 'service6' ? '服务业 6% 销项 · 合规适用' : '零售 13% 销项 · 合规适用'
+          };
+        }
+
+        // 小规模纳税人（个体工商户 / 有限公司）
+        var qExSmall = qSales / 1.01;
+        var yExSmall = ySales / 1.01;
+        var over30w = qExSmall > 300000;
+        var over500w = yExSmall > 5000000;
+        var qVatS = over30w ? (qExSmall * 0.01) : (qExSmall * specRatio * 0.01);
+        var qSurS = qVatS * 0.06;
+        var qDeductS = qMat * matInv + (qFee + qRent + qUtil) * opsInv + qStaff * 0.95;
+        var qTaxableS = Math.max(0, qExSmall - qDeductS - qSurS);
+        var yTaxableS = qTaxableS * (365.0 / 90.0);
+        var qIncS = 0;
+        if (entity === 'small_corp') {
+          qIncS = (yTaxableS <= 3000000 ? yTaxableS * 0.05 : yTaxableS * 0.25) * (90.0 / 365.0);
+        } else {
+          qIncS = calcIndivBusinessTax(Math.max(0, yTaxableS - (deduct60k ? 60000 : 0))) * (90.0 / 365.0);
+        }
+        var qTotalS = qVatS + qSurS + qIncS;
+        return {
+          entity: entity, label: entity === 'small_corp' ? '小规模有限公司' : '小规模个体工商户',
+          qExVat: qExSmall, yExVat: yExSmall, qVat: qVatS, qOutVat: qVatS, qInVat: 0,
+          qSur: qSurS, qInc: qIncS, qTotal: qTotalS, qTaxable: qTaxableS, yTaxable: yTaxableS,
+          qPreTaxNet: qPreTaxNet, qAfterTaxNet: qPreTaxNet - qTotalS, qNoInvCost: qNoInvCost,
+          over500w: over500w, over30w: over30w, over300wProfit: entity === 'small_corp' && yTaxableS > 3000000,
+          validForScale: !over500w,
+          statusNote: over500w ? '超年 500 万红线（单主体不可用）' : (over30w ? '超季 30 万，全额按 1% 缴' : '享季 30 万普票免征')
+        };
+      }
+
+      var TAX_CHECK_ITEMS = [
+        '汇总门店堂食扫码收银、美团/饿了么外卖结算款与抖音核销款，统一按扣除优惠后的实收口径申报',
+        '保留菜场/农批采购台账与正规发票/收购凭证，避免大额白条食材无法税前扣除导致所得税暴涨',
+        '确认店员工资表完整并按月办理个税全员全额扣缴申报（即便无人达 5000 元起征点亦须按月零报）',
+        '核对一般纳税人增值税按月报、小规模默认按季报；房租与外卖平台服务费专票按月认证抵扣',
+        '牢记年度硬节点：个体户查账汇算次年 3 月 31 日、公司汇算 5 月 31 日、工商年报 6 月 30 日'
+      ];
+
+      function buildTaxSchedule(cur, period, scale) {
+        var isM = period === 'month', isQ = period === 'quarter';
+        var pVat = cur.qVat * scale, pSur = cur.qSur * scale, pInc = cur.qInc * scale;
+        var yInc = cur.qInc * (365.0 / 90.0);
+        if (cur.entity === 'general') {
+          var rateLbl = state.taxBiz === 'service6' ? '6% 餐饮服务' : '13% 实体零售';
+          return [
+            { name: '增值税（' + rateLbl + ' 销项 − 进项）', freq: '按月申报', dl: '次月 15 日前（节假日顺延）', mode: isM ? '本月实报实缴' : (isQ ? '按月申报（3 个月合计）' : '全年 12 期累计'), col: '#1F3864', amt: fmtInt(pVat) },
+            { name: '附加税费（城建 + 教育附加）', freq: '按月申报', dl: '随增值税同月申报', mode: isM ? '随增值税本月实缴' : '随增值税按月累计', col: '#525866', amt: fmtInt(pSur) },
+            { name: '门店员工工资个税扣缴', freq: '按月申报', dl: '次月 15 日前（必报）', mode: '每月全员申报', col: '#1F3864', amt: '按实发工资核算' },
+            { name: '企业所得税预缴（小微 ≤300 万 5%）', freq: '按季预缴', dl: '1 / 4 / 7 / 10 月 15 日前', mode: isM ? '季末预缴 · 本月先计提' : (isQ ? '本季实报预缴' : '4 季预缴汇总'), col: isM ? '#C47615' : '#1F3864', amt: fmtInt(pInc) },
+            { name: '企业所得税年度汇算清缴', freq: '按年汇算', dl: '次年 5 月 31 日前', mode: period === 'year' ? '年度总清算（核对白条成本）' : '年终多退少补（全年预计）', col: period === 'year' ? '#C04845' : '#6B7280', amt: fmtInt(yInc) },
+            { name: '工商企业年报（非税必做）', freq: '按年填报', dl: '次年 6 月 30 日前', mode: '公示系统填报防异常', col: '#6B7280', amt: '不涉税费' }
+          ];
+        }
+        var isCorp = cur.entity === 'small_corp';
+        return [
+          { name: '增值税（1% 减按 · 季 ≤30 万普票免）', freq: '按季申报（默认）', dl: '1 / 4 / 7 / 10 月 15 日前', mode: isM ? '季末合并申报 · 本月计提' : (isQ ? '本季实报实缴' : '全年 4 季累计'), col: isM ? '#C47615' : '#1F3864', amt: fmtInt(pVat) },
+          { name: '附加税费（六税两费减半 6%）', freq: '按季申报', dl: '随增值税同季申报', mode: isM ? '季末随增值税计提' : '随增值税同步申报', col: '#525866', amt: fmtInt(pSur) },
+          { name: '门店员工工资个税扣缴', freq: '按月申报', dl: '次月 15 日前（有雇员必报）', mode: '每月全员申报', col: '#1F3864', amt: '按实发工资核算' },
+          { name: isCorp ? '企业所得税季度预缴（5%）' : '个体户经营所得季预缴（《A 表》）', freq: '按季预缴', dl: '1 / 4 / 7 / 10 月 15 日前', mode: isM ? '季末预缴 · 本月先计提' : (isQ ? '本季实报预缴' : '4 季预缴汇总'), col: isM ? '#C47615' : '#1F3864', amt: fmtInt(pInc) },
+          { name: isCorp ? '企业所得税年度汇算清缴' : '个体户经营所得年度汇算（《B 表》）', freq: '按年汇算', dl: isCorp ? '次年 5 月 31 日前' : '次年 3 月 31 日前（早 2 个月）', mode: period === 'year' ? '年度总清算（查账征收必做）' : '年终多退少补（全年预计）', col: period === 'year' ? '#C04845' : '#6B7280', amt: fmtInt(yInc) },
+          { name: isCorp ? '工商企业年报' : '个体工商户工商年报', freq: '按年填报', dl: '次年 6 月 30 日前', mode: '公示系统填报防异常', col: '#6B7280', amt: '不涉税费' }
+        ];
+      }
+
+      function renderTax(agg) {
+        var periodMeta = {
+          month:   { name: '月度', short: '本月', days: '30 天', scale: 1.0 / 3.0,   hint: '月度口径：一般纳税人增值税按月实缴；按季税种本月列示为预留计提' },
+          quarter: { name: '季度', short: '本季', days: '90 天', scale: 1.0,         hint: '季度口径：小规模个体户/公司 1、4、7、10 月 15 日前征期核心核对表' },
+          year:    { name: '年度', short: '全年', days: '365 天', scale: 365.0 / 90.0, hint: '年度汇算：个体户次年 3 月 31 日前、公司次年 5 月 31 日前清算' }
+        };
+        var pm = periodMeta[state.taxPeriod] || periodMeta.quarter;
+        var sc = pm.scale;
+
+        var pBtns = document.querySelectorAll('.tax-per-btn');
+        for (var p = 0; p < pBtns.length; p++) {
+          var pk = pBtns[p].getAttribute('data-tperiod');
+          pBtns[p].className = pk === state.taxPeriod
+            ? 'tax-per-btn px-3 py-1 rounded font-medium bg-white text-[#111827] shadow-xs cursor-pointer'
+            : 'tax-per-btn px-3 py-1 rounded font-medium text-[#6B7280] hover:text-[#111827] cursor-pointer';
+        }
+        var bBtns = document.querySelectorAll('.tax-biz-btn');
+        for (var b = 0; b < bBtns.length; b++) {
+          var bk = bBtns[b].getAttribute('data-tbiz');
+          bBtns[b].className = bk === state.taxBiz
+            ? 'tax-biz-btn px-2.5 py-1 rounded font-medium bg-white text-[#111827] shadow-xs cursor-pointer'
+            : 'tax-biz-btn px-2.5 py-1 rounded font-medium text-[#6B7280] hover:text-[#111827] cursor-pointer';
+        }
+        var eBtns = document.querySelectorAll('.tax-ent-btn');
+        for (var e = 0; e < eBtns.length; e++) {
+          var ek = eBtns[e].getAttribute('data-entity');
+          eBtns[e].className = ek === state.taxEntity
+            ? 'tax-ent-btn py-1.5 rounded font-medium bg-white text-[#111827] shadow-xs cursor-pointer'
+            : 'tax-ent-btn py-1.5 rounded font-medium text-[#6B7280] hover:text-[#111827] cursor-pointer';
+        }
+
+        document.getElementById('tax-period-hint').textContent = pm.hint;
+        document.getElementById('rng-tax-mat-inv').value = state.taxMatInvPct;
+        document.getElementById('rng-tax-ops-inv').value = state.taxOpsInvPct;
+        document.getElementById('rng-tax-spec-out').value = state.taxSpecOutPct;
+        document.getElementById('chk-indiv-60k').checked = state.taxIndivDeduct60k;
+        document.getElementById('lbl-tax-mat-inv').textContent = state.taxMatInvPct + '%';
+        document.getElementById('lbl-tax-ops-inv').textContent = state.taxOpsInvPct + '%';
+        document.getElementById('lbl-tax-spec-out').textContent = state.taxSpecOutPct + '%';
+
+        var rIndiv = computeOfflineTax(agg, 'small_indiv', state.taxBiz, state.taxMatInvPct, state.taxOpsInvPct, state.taxSpecOutPct, state.taxIndivDeduct60k);
+        var rCorp = computeOfflineTax(agg, 'small_corp', state.taxBiz, state.taxMatInvPct, state.taxOpsInvPct, state.taxSpecOutPct, state.taxIndivDeduct60k);
+        var rGen = computeOfflineTax(agg, 'general', state.taxBiz, state.taxMatInvPct, state.taxOpsInvPct, state.taxSpecOutPct, state.taxIndivDeduct60k);
+        var cur = state.taxEntity === 'small_indiv' ? rIndiv : (state.taxEntity === 'small_corp' ? rCorp : rGen);
+        var fullCur = computeOfflineTax(agg, state.taxEntity, state.taxBiz, 100, 100, state.taxSpecOutPct, state.taxIndivDeduct60k);
+        var extraTax = Math.max(0, (cur.qTotal - fullCur.qTotal) * sc);
+
+        var pExVat = cur.qExVat * sc, pTotal = cur.qTotal * sc, pPre = cur.qPreTaxNet * sc, pAfter = cur.qAfterTaxNet * sc;
+        var revRate = pExVat > 0 ? (pTotal / pExVat) * 100 : 0;
+        var profShare = pPre > 0 ? (pTotal / pPre) * 100 : 0;
+
+        document.getElementById('tax-kpis').innerHTML = ''
+          + '<div class="py-4 px-4 first:pl-0 space-y-1.5">'
+          +   '<div class="text-xs text-[#6B7280]">' + pm.name + '不含税实收营收（' + pm.days + '）</div>'
+          +   '<div class="text-2xl font-semibold num text-[#111827]">' + fmtYuan(pExVat) + '</div>'
+          +   '<div class="text-xs text-[#6B7280] num">年化不含税 ' + fmtYuan(cur.yExVat) + '</div>'
+          + '</div>'
+          + '<div class="py-4 px-4 space-y-1.5">'
+          +   '<div class="text-xs text-[#6B7280]">' + pm.short + '应交 / 计提总税费（' + cur.label + '）</div>'
+          +   '<div class="text-2xl font-semibold num text-[#C04845]">' + fmtYuan(pTotal) + '</div>'
+          +   '<div class="text-xs text-[#6B7280] num">增值 ' + fmtInt(cur.qVat * sc) + ' · 附加 ' + fmtInt(cur.qSur * sc) + ' · 所得 ' + fmtInt(cur.qInc * sc) + '</div>'
+          + '</div>'
+          + '<div class="py-4 px-4 space-y-1.5">'
+          +   '<div class="text-xs text-[#6B7280]">综合税负率（占不含税营收）</div>'
+          +   '<div class="text-2xl font-semibold num text-[#111827]">' + revRate.toFixed(2) + '%</div>'
+          +   '<div class="text-xs text-[#6B7280]">' + (pPre > 0 ? ('占税前净利 ' + profShare.toFixed(1) + '%') : '税前亏损仍须核查增值税') + '</div>'
+          + '</div>'
+          + '<div class="py-4 px-4 last:pr-0 space-y-1.5">'
+          +   '<div class="text-xs text-[#6B7280]">税后真正落袋净利（' + pm.name + '）</div>'
+          +   '<div class="text-2xl font-semibold num" style="color:' + (pAfter >= 0 ? '#1D7A56' : '#C04845') + ';">' + fmtYuan(pAfter) + '</div>'
+          +   '<div class="text-xs text-[#6B7280] num">税前' + pm.name + '净利 ' + fmtYuan(pPre) + '</div>'
+          + '</div>';
+
+        document.getElementById('tax-schedule-title').textContent = cur.label + ' · 法定报税节奏明细（月报 / 季报 / 年汇算）';
+        var schRows = buildTaxSchedule(cur, state.taxPeriod, sc);
+        var sHtml = '';
+        for (var sr = 0; sr < schRows.length; sr++) {
+          var rowS = schRows[sr];
+          sHtml += ''
+            + '<tr class="hover:bg-[#F8F9FB]">'
+            +   '<td class="py-2.5 pr-3 font-medium text-[#111827]">' + rowS.name + '</td>'
+            +   '<td class="py-2.5 px-2.5 text-[#374151]">' + rowS.freq + '</td>'
+            +   '<td class="py-2.5 px-2.5 text-[#525866] num">' + rowS.dl + '</td>'
+            +   '<td class="py-2.5 px-2.5 font-medium" style="color:' + rowS.col + ';">' + rowS.mode + '</td>'
+            +   '<td class="py-2.5 pl-2.5 text-right num font-medium text-[#111827]">' + rowS.amt + '</td>'
+            + '</tr>';
+        }
+        document.getElementById('tax-schedule-tbody').innerHTML = sHtml;
+
+        var warnEl = document.getElementById('tax-entity-warn');
+        if (cur.over500w) {
+          warnEl.textContent = '红线提醒：年化不含税营收 ' + fmtYuan(cur.yExVat) + ' 已超 500 万元小规模上限，单门店主体须登记为一般纳税人。';
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        var qSm = rCorp.qExVat, ySm = rCorp.yExVat, yPr = cur.yTaxable;
+        var bars = [
+          {
+            title: state.taxPeriod === 'month' ? '小规模月免税参考线（10 万/月 · 季 30 万）' : '小规模季度免税线（30 万/季）',
+            val: state.taxPeriod === 'month' ? qSm / 3.0 : qSm,
+            limit: state.taxPeriod === 'month' ? 100000 : 300000,
+            status: qSm > 300000 ? '已超线 · 全额按 1% 计征' : (qSm > 260000 ? '临近悬崖 · 距季 30 万差 ' + fmtYuan(300000 - qSm) : '免税区间内（普票免征）'),
+            danger: qSm > 300000, warn: qSm > 260000 && qSm <= 300000
+          },
+          {
+            title: '强制转一般纳税人红线（年 500 万）',
+            val: ySm, limit: 5000000,
+            status: ySm > 5000000 ? '已触线 · 须转一般纳税人' : '安全区间 · 余量 ' + fmtYuan(5000000 - ySm),
+            danger: ySm > 5000000, warn: ySm > 4200000 && ySm <= 5000000
+          },
+          {
+            title: '小微所得税跳档线（年利润 300 万）',
+            val: yPr, limit: 3000000,
+            status: yPr > 3000000 ? '已超 300 万 · 税率跳 25%' : '享 5% 优惠 · 余量 ' + fmtYuan(3000000 - yPr),
+            danger: yPr > 3000000, warn: yPr > 2500000 && yPr <= 3000000
+          }
+        ];
+        var bHtml = '';
+        for (var i = 0; i < bars.length; i++) {
+          var it = bars[i];
+          var pct = Math.min(100, Math.max(2, (it.val / it.limit) * 100));
+          var col = it.danger ? '#C04845' : (it.warn ? '#C47615' : '#1F3864');
+          bHtml += ''
+            + '<div class="p-3.5 rounded-md border border-[#EAECEF] bg-white space-y-2">'
+            +   '<div class="flex items-center justify-between gap-2 text-xs">'
+            +     '<span class="font-medium text-[#111827]">' + it.title + '</span>'
+            +     '<span class="num font-semibold" style="color:' + col + ';">' + ((it.val / it.limit) * 100).toFixed(0) + '%</span>'
+            +   '</div>'
+            +   '<div class="w-full h-1.5 rounded-full bg-[#ECEFF3] overflow-hidden"><div class="h-full rounded-full" style="width:' + pct.toFixed(1) + '%;background:' + col + ';"></div></div>'
+            +   '<div class="text-xs leading-snug" style="color:' + (it.danger ? '#C04845' : (it.warn ? '#C47615' : '#6B7280')) + ';">' + it.status + '</div>'
+            + '</div>';
+        }
+        document.getElementById('tax-thresholds').innerHTML = bHtml;
+
+        document.getElementById('tax-noinv-card').innerHTML = ''
+          + '<div class="flex items-center justify-between">'
+          +   '<span class="font-semibold text-[#111827]">菜场白条 / 无票支出代价（' + pm.short + '）</span>'
+          +   '<span class="num font-semibold" style="color:' + (extraTax > 200 ? '#C04845' : '#1D7A56') + ';">多交税 ' + fmtYuan(extraTax) + '</span>'
+          + '</div>'
+          + '<div class="text-[#525866] leading-relaxed">'
+          +   pm.short + '约有 <strong class="num text-[#111827]">' + fmtYuan(cur.qNoInvCost * sc) + '</strong> 真实支出缺少合规发票；'
+          +   (state.taxEntity === 'general'
+                ? '一般纳税人下同时损失进项抵扣与所得税前扣除（' + pm.short + '销项 ' + fmtYuan(cur.qOutVat * sc) + '，可抵进项 ' + fmtYuan(cur.qInVat * sc) + '）。'
+                : '小规模虽不抵进项，但无票食材无法在所得税前扣除，账面应纳税所得额被虚高至 ' + fmtYuan(cur.qTaxable * sc) + '。')
+          + '</div>';
+
+        document.getElementById('tax-compare-title').textContent = '同口径主体税负横向对比（按' + pm.name + ' · 单位：元）';
+        var list = [rIndiv, rCorp, rGen];
+        var tHtml = '';
+        for (var t = 0; t < list.length; t++) {
+          var rw = list[t], isCur = rw.entity === state.taxEntity;
+          var stCol = !rw.validForScale ? '#C04845' : (rw.over300wProfit ? '#C04845' : '#1D7A56');
+          tHtml += ''
+            + '<tr class="' + (isCur ? 'bg-[#F8F9FB] font-medium' : '') + '">'
+            +   '<td class="py-3 pr-2 text-[#111827]">' + rw.label + (isCur ? ' <span class="text-[#1F3864]">· 当前</span>' : '') + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#111827]">' + fmtInt(rw.qVat * sc) + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#525866]">' + fmtInt(rw.qSur * sc) + '</td>'
+            +   '<td class="py-3 px-2 text-right num text-[#111827]">' + fmtInt(rw.qInc * sc) + '</td>'
+            +   '<td class="py-3 px-2 text-right num font-semibold text-[#C04845]">' + fmtInt(rw.qTotal * sc) + '</td>'
+            +   '<td class="py-3 px-2 text-right num font-semibold" style="color:' + (rw.qAfterTaxNet >= 0 ? '#1D7A56' : '#C04845') + ';">' + fmtInt(rw.qAfterTaxNet * sc) + '</td>'
+            +   '<td class="py-3 pl-2 text-left" style="color:' + stCol + ';">' + rw.statusNote + '</td>'
+            + '</tr>';
+        }
+        document.getElementById('tax-compare-tbody').innerHTML = tHtml;
+
+        var cHtml = '';
+        for (var k = 0; k < TAX_CHECK_ITEMS.length; k++) {
+          var ck = state.taxChecks[k] ? 'checked' : '';
+          cHtml += ''
+            + '<label class="flex items-start gap-2.5 p-3 rounded-md border border-[#EAECEF] bg-white hover:bg-[#F8F9FB] cursor-pointer">'
+            +   '<input data-tax-chk="' + k + '" type="checkbox" ' + ck + ' class="tax-chk-input mt-0.5 accent-[#1F3864] cursor-pointer" />'
+            +   '<span class="leading-relaxed ' + (state.taxChecks[k] ? 'text-[#868C98] line-through' : 'text-[#374151]') + '">' + TAX_CHECK_ITEMS[k] + '</span>'
+            + '</label>';
+        }
+        var chkWrap = document.getElementById('tax-checklist');
+        chkWrap.innerHTML = cHtml;
+        var chkEls = chkWrap.querySelectorAll('.tax-chk-input');
+        for (var x = 0; x < chkEls.length; x++) {
+          chkEls[x].addEventListener('change', function () {
+            state.taxChecks[parseInt(this.getAttribute('data-tax-chk'), 10)] = this.checked;
+            renderAll();
+          });
+        }
+
+        state._lastTaxSnap = { cur: cur, pm: pm, sc: sc, extraTax: extraTax, agg: agg };
+      }
+
+      // ================================================================
+      // 9. 抽屉表单（编辑/新增品项）与 CSV 导入导出
+      // ================================================================
+      function readFormItem() {
+        return {
+          id: document.getElementById('f-id').value.trim() || ('IT-' + (state.items.length + 1)),
+          ch: document.getElementById('f-channel').value,
+          name: document.getElementById('f-name').value.trim() || '未命名品项',
+          listP: Math.max(1, parseFloat(document.getElementById('f-listp').value) || 20),
+          disc: Math.max(0, parseFloat(document.getElementById('f-disc').value) || 0),
+          mat: Math.max(0, parseFloat(document.getElementById('f-mat').value) || 0),
+          spoilPct: Math.min(40, Math.max(0, parseFloat(document.getElementById('f-spoil').value) || 0)),
+          commPct: Math.min(40, Math.max(0, parseFloat(document.getElementById('f-comm').value) || 0)),
+          pkg: Math.max(0, parseFloat(document.getElementById('f-pkg').value) || 0),
+          deliv: Math.max(0, parseFloat(document.getElementById('f-deliv').value) || 0),
+          qty: Math.max(1, Math.round(parseFloat(document.getElementById('f-qty').value) || 1)),
+          promo: Math.max(0, parseFloat(document.getElementById('f-promo').value) || 0)
+        };
+      }
+
+      function updateDrawerPreview() {
+        var it = readFormItem();
+        var realP = Math.max(0.5, it.listP - it.disc);
+        var matS = it.mat * (1 + it.spoilPct / 100);
+        var feeU = realP * (it.commPct / 100) + it.pkg + it.deliv + it.promo / it.qty;
+        var uContrib = realP - matS - feeU;
+        var minP = (matS + it.pkg + it.deliv + it.promo / it.qty) / Math.max(0.05, 1 - it.commPct / 100);
+        document.getElementById('drawer-preview').innerHTML = ''
+          + '<div class="font-medium text-[#111827]">实时单份核算预览</div>'
+          + '<div class="flex justify-between"><span class="text-[#525866]">单单实收价</span><span class="num font-medium text-[#111827]">¥ ' + realP.toFixed(1) + '</span></div>'
+          + '<div class="flex justify-between"><span class="text-[#525866]">单单贡献毛利（未摊房租人工）</span><span class="num font-semibold" style="color:' + (uContrib >= 0 ? '#1D7A56' : '#C04845') + ';">' + fmtYuan(uContrib) + '（' + ((uContrib / realP) * 100).toFixed(1) + '%）</span></div>'
+          + '<div class="flex justify-between"><span class="text-[#525866]">变动成本保本底价</span><span class="num font-semibold text-[#1F3864]">¥ ' + minP.toFixed(1) + '（约 ' + ((minP / it.listP) * 10).toFixed(1) + ' 折）</span></div>';
+      }
+
+      function openDrawer(idx) {
+        state.editingIndex = idx;
+        var isNew = idx < 0;
+        document.getElementById('drawer-title').textContent = isNew ? '新增门店品项' : '编辑品项核算参数';
+        document.getElementById('btn-delete-item').style.visibility = isNew ? 'hidden' : 'visible';
+        var it = isNew ? {
+          id: 'NEW-' + (state.items.length + 1), ch: state.channel === 'all' ? 'dinein' : state.channel,
+          name: '', listP: 38, disc: 0, mat: 12, spoilPct: 3.5, commPct: 0, pkg: 0.5, deliv: 0, qty: 300, promo: 0
+        } : state.items[idx];
+
+        document.getElementById('f-id').value = it.id;
+        document.getElementById('f-channel').value = it.ch;
+        document.getElementById('f-name').value = it.name;
+        document.getElementById('f-listp').value = it.listP;
+        document.getElementById('f-disc').value = it.disc;
+        document.getElementById('f-mat').value = it.mat;
+        document.getElementById('f-spoil').value = it.spoilPct;
+        document.getElementById('f-comm').value = it.commPct;
+        document.getElementById('f-pkg').value = it.pkg;
+        document.getElementById('f-deliv').value = it.deliv;
+        document.getElementById('f-qty').value = it.qty;
+        document.getElementById('f-promo').value = it.promo;
+        updateDrawerPreview();
+        document.getElementById('drawer-backdrop').classList.remove('hidden');
+        document.getElementById('item-drawer').classList.remove('hidden');
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawer-backdrop').classList.add('hidden');
+        document.getElementById('item-drawer').classList.add('hidden');
+      }
+
+      function exportCsv(rows) {
+        var header = ['编码', '品项名称', '渠道', '标价', '单单让利', '食材成本', '报损率%', '包材费', '平台扣点%', '商家配送', '月销量', '月推广费', '单单实收', '单单贡献毛利', '月实得净利'];
+        var lines = [header.join(',')];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i], it = r.it;
+          lines.push([
+            it.id, '"' + it.name.replace(/"/g, '""') + '"', it.ch, it.listP, it.disc, it.mat,
+            it.spoilPct, it.pkg, it.commPct, it.deliv, it.qty, it.promo,
+            r.realP.toFixed(1), r.unitContrib.toFixed(1), Math.round(r.netProfit)
+          ].join(','));
+        }
+        var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = '明账_线下门店品项核算表.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function parseCsvLine(line) {
+        var out = [], cur = '', inQ = false;
+        for (var i = 0; i < line.length; i++) {
+          var ch = line[i];
+          if (ch === '"') inQ = !inQ;
+          else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      function importCsvText(text) {
+        var lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(function (l) { return l.trim().length > 0; });
+        var fb = document.getElementById('csv-feedback');
+        if (lines.length < 2) {
+          fb.textContent = '导入失败：CSV 至少需要 1 行表头和 1 行品项数据。';
+          fb.style.color = '#C04845'; fb.classList.remove('hidden'); return;
+        }
+        var parsed = [];
+        for (var i = 1; i < lines.length; i++) {
+          var c = parseCsvLine(lines[i]);
+          if (c.length < 11) continue;
+          var ch = c[2];
+          if (ch !== 'dinein' && ch !== 'delivery' && ch !== 'groupbuy') {
+            if (ch.indexOf('外') >= 0) ch = 'delivery';
+            else if (ch.indexOf('团') >= 0 || ch.indexOf('抖') >= 0) ch = 'groupbuy';
+            else ch = 'dinein';
+          }
+          parsed.push({
+            id: c[0] || ('IMP-' + i), name: c[1] || ('导入品项 ' + i), ch: ch,
+            listP: Math.max(1, parseFloat(c[3]) || 30), disc: Math.max(0, parseFloat(c[4]) || 0),
+            mat: Math.max(0, parseFloat(c[5]) || 10), spoilPct: Math.min(40, Math.max(0, parseFloat(c[6]) || 3)),
+            pkg: Math.max(0, parseFloat(c[7]) || 0.5), commPct: Math.min(40, Math.max(0, parseFloat(c[8]) || 0)),
+            deliv: Math.max(0, parseFloat(c[9]) || 0), qty: Math.max(1, Math.round(parseFloat(c[10]) || 100)),
+            promo: Math.max(0, parseFloat(c[11]) || 0)
+          });
+        }
+        if (parsed.length === 0) {
+          fb.textContent = '未识别到有效品项行，请先点击「导出核算表 CSV」参照标准列顺序填写。';
+          fb.style.color = '#C04845'; fb.classList.remove('hidden'); return;
+        }
+        state.items = parsed;
+        state.simItemId = parsed[0].id;
+        fb.textContent = '已成功导入 ' + parsed.length + ' 个品项，门店真账与每日保本线已全部重算。';
+        fb.style.color = '#1D7A56'; fb.classList.remove('hidden');
+        renderAll();
+      }
+
+      // ================================================================
+      // 10. 主调度与事件绑定
+      // ================================================================
+      var VIEW_META = {
+        overview:  { title: '门店真账',         sub: '统计周期：近 30 日月度实账 · 房租人工水电按各渠道实收占比分摊' },
+        ledger:    { title: '品项与渠道毛利',   sub: '拆清堂食、外卖与团购核销的真实单单毛利，点击行内「编辑」实时重算' },
+        pricing:   { title: '定价与团购测算',   sub: '结合座位产能上限、生鲜报损抬升与到店连带加购，避免低价团购越卖越亏' },
+        materials: { title: '原料损耗与采购',   sub: '单次采买受保质期自动封顶，透明算出每月因报损白扔的现金' },
+        tax:       { title: '税务与申报备查',   sub: '区分餐饮服务 6% 与实体零售 13%，严格按 2026 月报 / 季报 / 年汇算规则核对' }
+      };
+
+      function switchNav(key) {
+        state.nav = key;
+        var views = ['overview', 'ledger', 'pricing', 'materials', 'tax'];
+        for (var i = 0; i < views.length; i++) {
+          var el = document.getElementById('view-' + views[i]);
+          if (views[i] === key) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+        var navBtns = document.querySelectorAll('.side-nav');
+        for (var j = 0; j < navBtns.length; j++) {
+          var k = navBtns[j].getAttribute('data-nav');
+          var dot = navBtns[j].querySelector('.nav-dot');
+          if (k === key) {
+            navBtns[j].className = 'side-nav flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-semibold bg-white text-[#1F3864] border border-[#EAECEF] cursor-pointer text-left';
+            dot.style.backgroundColor = '#1F3864';
+          } else {
+            navBtns[j].className = 'side-nav flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-[#525866] hover:text-[#111827] hover:bg-[#EFEFF2] border border-transparent cursor-pointer text-left';
+            dot.style.backgroundColor = '#CBD5E1';
+          }
+        }
+        document.getElementById('page-title').textContent = VIEW_META[key].title;
+        document.getElementById('page-subtitle').textContent = VIEW_META[key].sub;
+        renderAll();
+      }
+
+      function renderAll() {
+        var chBtns = document.querySelectorAll('.ch-btn');
+        for (var i = 0; i < chBtns.length; i++) {
+          var ch = chBtns[i].getAttribute('data-ch');
+          chBtns[i].className = ch === state.channel
+            ? 'ch-btn px-2.5 py-1 text-xs rounded font-medium bg-white text-[#111827] shadow-xs cursor-pointer whitespace-nowrap'
+            : 'ch-btn px-2.5 py-1 text-xs rounded font-medium text-[#6B7280] hover:text-[#111827] cursor-pointer whitespace-nowrap';
+        }
+        var fix = getFixedTotal();
+        document.getElementById('fixed-sum-note').textContent = '月固定合计 ' + fmtYuan(fix) + '（' + fmtYuan(fix / 30) + '/天）';
+
+        var allRows = computeAllRows();
+        var filtered = filterRowsByChannel(allRows, state.channel);
+        var agg = sumRows(filtered);
+
+        if (state.nav === 'overview') renderOverview(filtered, agg);
+        else if (state.nav === 'ledger') renderLedger(filtered);
+        else if (state.nav === 'pricing') renderPricing(allRows);
+        else if (state.nav === 'materials') renderMaterials();
+        else if (state.nav === 'tax') renderTax(agg);
+      }
+
+      var sNavs = document.querySelectorAll('.side-nav');
+      for (var n = 0; n < sNavs.length; n++) {
+        sNavs[n].addEventListener('click', function () { switchNav(this.getAttribute('data-nav')); });
+      }
+      var cTabs = document.querySelectorAll('.ch-btn');
+      for (var c = 0; c < cTabs.length; c++) {
+        cTabs[c].addEventListener('click', function () { state.channel = this.getAttribute('data-ch'); state.drillCostKey = null; renderAll(); });
+      }
+
+      document.getElementById('in-rent').addEventListener('input', function () { state.rent = Math.max(0, parseFloat(this.value) || 0); renderAll(); });
+      document.getElementById('in-staff').addEventListener('input', function () { state.staff = Math.max(0, parseFloat(this.value) || 0); renderAll(); });
+      document.getElementById('in-util').addEventListener('input', function () { state.util = Math.max(0, parseFloat(this.value) || 0); renderAll(); });
+      document.getElementById('in-area').addEventListener('input', function () { state.area = Math.max(5, parseFloat(this.value) || 5); renderAll(); });
+
+      document.getElementById('btn-reset-all').addEventListener('click', function () {
+        state.rent = 22000; state.staff = 36000; state.util = 6800; state.area = 85;
+        state.items = defaultItems(); state.materials = defaultMaterials();
+        state.channel = 'all'; state.drillCostKey = null;
+        state.simItemId = 'GB-01'; state.simComp = 2; state.simPricePct = 0; state.simAddonRate = 0; state.simAddonProfit = 12;
+        state.matTargetDays = 7; state.matSafetyDays = 2;
+        state.taxPeriod = 'quarter'; state.taxBiz = 'service6'; state.taxEntity = 'small_indiv';
+        state.taxMatInvPct = 55; state.taxOpsInvPct = 85; state.taxSpecOutPct = 5; state.taxIndivDeduct60k = true;
+        state.taxChecks = [false, false, false, false, false];
+        document.getElementById('in-rent').value = 22000;
+        document.getElementById('in-staff').value = 36000;
+        document.getElementById('in-util').value = 6800;
+        document.getElementById('in-area').value = 85;
+        document.getElementById('mat-target-days').value = 7;
+        document.getElementById('mat-safety-days').value = 2;
+        document.getElementById('csv-feedback').classList.add('hidden');
+        renderAll();
+      });
+
+      // 账本与抽屉
+      document.getElementById('ledger-search').addEventListener('input', function () { state.ledgerSearch = this.value; renderAll(); });
+      document.getElementById('ledger-filter').addEventListener('change', function () { state.ledgerFilter = this.value; renderAll(); });
+      document.getElementById('btn-add-item').addEventListener('click', function () { openDrawer(-1); });
+      document.getElementById('btn-export-csv').addEventListener('click', function () { exportCsv(filterRowsByChannel(computeAllRows(), state.channel)); });
+      document.getElementById('csv-file-input').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0]; if (!f) return;
+        var rd = new FileReader(); rd.onload = function (ev) { importCsvText(String(ev.target.result || '')); };
+        rd.readAsText(f, 'UTF-8'); e.target.value = '';
+      });
+      document.getElementById('item-form').addEventListener('input', updateDrawerPreview);
+      document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+      document.getElementById('btn-cancel-drawer').addEventListener('click', closeDrawer);
+      document.getElementById('drawer-backdrop').addEventListener('click', closeDrawer);
+      document.getElementById('btn-save-item').addEventListener('click', function () {
+        var it = readFormItem();
+        if (state.editingIndex < 0) state.items.push(it); else state.items[state.editingIndex] = it;
+        closeDrawer(); renderAll();
+      });
+      document.getElementById('btn-delete-item').addEventListener('click', function () {
+        if (state.editingIndex >= 0 && state.items.length > 1) { state.items.splice(state.editingIndex, 1); closeDrawer(); renderAll(); }
+      });
+
+      // 定价测算
+      document.getElementById('sim-item-select').addEventListener('change', function () {
+        state.simItemId = this.value; state.simPricePct = 0; state.simAddonRate = 0; renderAll();
+      });
+      var compBtns = document.querySelectorAll('.comp-btn');
+      for (var cm = 0; cm < compBtns.length; cm++) {
+        compBtns[cm].addEventListener('click', function () { state.simComp = parseInt(this.getAttribute('data-comp'), 10); renderAll(); });
+      }
+      document.getElementById('rng-price').addEventListener('input', function () { state.simPricePct = parseFloat(this.value); renderAll(); });
+      document.getElementById('rng-addon-rate').addEventListener('input', function () { state.simAddonRate = parseFloat(this.value); renderAll(); });
+      document.getElementById('rng-addon-profit').addEventListener('input', function () { state.simAddonProfit = parseFloat(this.value); renderAll(); });
+      document.getElementById('btn-sim-reset').addEventListener('click', function () { state.simPricePct = 0; state.simAddonRate = 0; state.simAddonProfit = 12; renderAll(); });
+
+      // 原料采购
+      document.getElementById('mat-target-days').addEventListener('input', function () { state.matTargetDays = Math.max(2, parseInt(this.value, 10) || 7); renderAll(); });
+      document.getElementById('mat-safety-days').addEventListener('input', function () { state.matSafetyDays = Math.max(1, parseInt(this.value, 10) || 2); renderAll(); });
+      document.getElementById('btn-gen-po').addEventListener('click', function () {
+        var list = state._lastPoRows || [];
+        var pre = document.getElementById('po-text');
+        if (list.length === 0) {
+          pre.textContent = '当前所有原材料库存均满足目标备货天数，暂无急采项。';
+        } else {
+          var sumC = 0, lines = ['【门店今日原材料采购单 · 目标周期 ' + state.matTargetDays + ' 天（生鲜已按保质期封顶）】'];
+          for (var i = 0; i < list.length; i++) {
+            var x = list[i]; sumC += x.poCash;
+            lines.push((i + 1) + '. ' + x.m.name + ' | 采购 ' + x.needQty + ' ' + x.m.unit + '（单价 ¥' + x.m.unitCost + '，小计 ' + fmtYuan(x.poCash) + (x.cappedByShelf ? '，保质期 ' + x.m.shelfDays + ' 天防超买' : '') + '）');
+          }
+          lines.push('----------------------------------------');
+          lines.push('今日采购预估货款合计：' + fmtYuan(sumC));
+          pre.textContent = lines.join('\n');
+        }
+        document.getElementById('po-box').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-po').addEventListener('click', function () { document.getElementById('po-box').classList.add('hidden'); });
+      document.getElementById('btn-copy-po').addEventListener('click', function () {
+        var txt = document.getElementById('po-text').textContent, btn = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '复制文本'; }, 1500); }).catch(function () { btn.textContent = '请手动全选复制'; });
+        } else { btn.textContent = '请手动全选复制'; }
+      });
+
+      // 税务测算
+      var tpBtns = document.querySelectorAll('.tax-per-btn');
+      for (var tp = 0; tp < tpBtns.length; tp++) {
+        tpBtns[tp].addEventListener('click', function () { state.taxPeriod = this.getAttribute('data-tperiod'); renderAll(); });
+      }
+      var tbBtns = document.querySelectorAll('.tax-biz-btn');
+      for (var tb = 0; tb < tbBtns.length; tb++) {
+        tbBtns[tb].addEventListener('click', function () { state.taxBiz = this.getAttribute('data-tbiz'); renderAll(); });
+      }
+      var teBtns = document.querySelectorAll('.tax-ent-btn');
+      for (var te = 0; te < teBtns.length; te++) {
+        teBtns[te].addEventListener('click', function () { state.taxEntity = this.getAttribute('data-entity'); renderAll(); });
+      }
+      document.getElementById('rng-tax-mat-inv').addEventListener('input', function () { state.taxMatInvPct = parseInt(this.value, 10); renderAll(); });
+      document.getElementById('rng-tax-ops-inv').addEventListener('input', function () { state.taxOpsInvPct = parseInt(this.value, 10); renderAll(); });
+      document.getElementById('rng-tax-spec-out').addEventListener('input', function () { state.taxSpecOutPct = parseInt(this.value, 10); renderAll(); });
+      document.getElementById('chk-indiv-60k').addEventListener('change', function () { state.taxIndivDeduct60k = this.checked; renderAll(); });
+      document.getElementById('btn-gen-tax-brief').addEventListener('click', function () {
+        var snap = state._lastTaxSnap; if (!snap) return;
+        var cur = snap.cur, pm = snap.pm, sc = snap.sc, agg = snap.agg;
+        var mMult = 3.0 * sc;
+        var lines = [
+          '【线下门店' + pm.name + '税务申报备查单 · 口径：' + CHANNEL_NAMES[state.channel] + '（' + pm.days + '）】',
+          '适用主体：' + cur.label + ' | 业态税率：' + (state.taxBiz === 'service6' ? '餐饮/生活服务 6%' : '实体零售 13%'),
+          '----------------------------------------',
+          '1. 收入核对（堂食 + 外卖 + 团购实收）',
+          '   门店标价流水：' + fmtYuan(agg.listRev * mMult),
+          '   扣除满减/团购让利后实收（含税）：' + fmtYuan(agg.realRev * mMult),
+          '   换算不含税应税营收：' + fmtYuan(cur.qExVat * sc),
+          '2. 预计' + pm.name + '税费（2026 现行优惠口径）',
+          '   增值税：' + fmtYuan(cur.qVat * sc) + (cur.entity === 'general' ? '（按月申报）' : '（默认按季申报）'),
+          '   附加税费：' + fmtYuan(cur.qSur * sc),
+          '   所得税：' + fmtYuan(cur.qInc * sc) + '（按季预缴，' + (cur.entity === 'small_indiv' ? '次年 3 月 31 日前汇算' : '次年 5 月 31 日前汇算') + '）',
+          '   税费合计：' + fmtYuan(cur.qTotal * sc) + ' | 税后落袋净利：' + fmtYuan(cur.qAfterTaxNet * sc),
+          '3. 关键节点与白条风控',
+          '   • 员工工资个税：每月次月 15 日前全员申报',
+          '   • 无票食材/白条支出约：' + fmtYuan(cur.qNoInvCost * sc) + '（多缴税约 ' + fmtYuan(snap.extraTax) + '）',
+          '   • 工商年报：次年 6 月 30 日前（公示系统）',
+          '   • 自查完成：' + state.taxChecks.filter(Boolean).length + ' / ' + TAX_CHECK_ITEMS.length + ' 项',
+          '----------------------------------------',
+          '声明：本单据用于门店税负测算与会计对账，正式申报请登录国家电子税务局办理。'
+        ];
+        document.getElementById('tax-brief-text').textContent = lines.join('\n');
+        document.getElementById('tax-brief-box').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-tax-brief').addEventListener('click', function () { document.getElementById('tax-brief-box').classList.add('hidden'); });
+      document.getElementById('btn-copy-tax-brief').addEventListener('click', function () {
+        var txt = document.getElementById('tax-brief-text').textContent, btn = this;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '复制文本'; }, 1500); }).catch(function () { btn.textContent = '请手动全选复制'; });
+        } else { btn.textContent = '请手动全选复制'; }
+      });
+
+      switchNav('overview');
+    })();
+  </script>
+</body>
+</html>
