@@ -1,0 +1,240 @@
+/* Mingzhang Pro Minimalist Layer - Refined White Financial Workbench */
+:root {
+  --mz-ink: #0F172A;
+  --mz-ink-2: #334155;
+  --mz-muted: #64748B;
+  --mz-subtle: #94A3B8;
+  --mz-surface: #F6F7F9;
+  --mz-surface-2: #EFF1F4;
+  --mz-line: #E6E8EC;
+  --mz-line-strong: #CBD5E1;
+  --mz-good: #0F766E;
+  --mz-bad: #BE123C;
+  --mz-warn: #B45309;
+}
+
+body {
+  background-color: #FFFFFF !important;
+  color: var(--mz-ink) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif !important;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Switch heavy monospace numbers to refined tabular sans-serif */
+.num {
+  font-family: inherit !important;
+  font-variant-numeric: tabular-nums lining-nums !important;
+}
+
+/* Refined sidebar: flat calm neutral surface, generous breathing room */
+aside {
+  background-color: #FAFAFB !important;
+  border-color: var(--mz-line) !important;
+}
+aside .side-nav {
+  font-size: 13.5px !important;
+  padding: 9px 12px !important;
+  border-radius: 8px !important;
+  border-color: transparent !important;
+}
+aside .side-nav.font-semibold {
+  background-color: #FFFFFF !important;
+  color: var(--mz-ink) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.05) !important;
+}
+aside .side-nav.font-semibold .nav-dot {
+  background-color: var(--mz-ink) !important;
+}
+aside .nav-dot {
+  width: 5px !important;
+  height: 5px !important;
+}
+
+/* Brand mark and primary buttons shift from dusty navy to crisp ink black */
+.bg-\[\#1F3864\] { background-color: var(--mz-ink) !important; }
+.hover\:bg-\[\#172B4D\]:hover { background-color: #1E293B !important; }
+.text-\[\#1F3864\] { color: var(--mz-ink) !important; }
+.text-\[\#1B4F8A\] { color: #0F172A !important; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #CBD5E1; }
+.text-\[\#1B4F8A\]:hover { text-decoration-color: #0F172A; }
+.text-\[\#1D7A56\] { color: var(--mz-good) !important; }
+.text-\[\#C04845\] { color: var(--mz-bad) !important; }
+.bg-\[\#1D7A56\] { background-color: var(--mz-good) !important; }
+.bg-\[\#C04845\] { background-color: var(--mz-bad) !important; }
+.accent-\[\#1F3864\] { accent-color: var(--mz-ink) !important; }
+.focus\:border-\[\#1F3864\]:focus { border-color: var(--mz-ink) !important; }
+.hover\:border-\[\#1F3864\]:hover { border-color: var(--mz-ink) !important; }
+
+/* Main header: calmer height and sharper hierarchy */
+main > header {
+  padding-top: 20px !important;
+  padding-bottom: 20px !important;
+  border-color: var(--mz-line) !important;
+}
+main > header h1 {
+  font-size: 22px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+  color: var(--mz-ink) !important;
+}
+main > header p {
+  font-size: 13px !important;
+  color: var(--mz-muted) !important;
+}
+
+/* Segmented controls */
+#channel-tabs, #comp-mode-tabs, #tax-period-tabs, #tax-entity-tabs, #tax-biz-tabs {
+  background-color: var(--mz-surface) !important;
+  border: none !important;
+  padding: 3px !important;
+  border-radius: 8px !important;
+}
+.ch-btn, .comp-btn, .tax-per-btn, .tax-ent-btn, .tax-biz-btn {
+  border-radius: 6px !important;
+  padding: 5px 12px !important;
+  font-size: 13px !important;
+}
+
+/* De-box KPI strips: pure white open space, refined numeric scale */
+#overview-kpis, #inv-kpis, #mat-kpis, #tax-kpis {
+  border-color: var(--mz-line) !important;
+}
+#overview-kpis .text-2xl,
+#inv-kpis .text-2xl,
+#mat-kpis .text-2xl,
+#tax-kpis .text-2xl {
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.025em !important;
+}
+
+/* De-box secondary panels: soft tint instead of harsh 4-sided borders */
+#wf-drill-bar,
+#curve-assumptions,
+#tax-noinv-card,
+#po-box,
+#tax-brief-box,
+#drawer-preview {
+  background-color: var(--mz-surface) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 14px 16px !important;
+}
+
+/* Ratio / threshold cards: light top accent instead of box clutter */
+#ratio-bars > div,
+#tax-thresholds > div,
+#hard-math-grid > div {
+  background-color: var(--mz-surface) !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 16px !important;
+}
+
+/* Inputs & Selects: crisp rounded-lg */
+input[type="text"],
+input[type="number"],
+select {
+  border-radius: 7px !important;
+  border-color: var(--mz-line) !important;
+  background-color: #FFFFFF !important;
+  font-size: 13px !important;
+}
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--mz-ink) !important;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.06);
+}
+
+/* Range sliders: sleek dark thumb */
+.clean-range {
+  height: 3px !important;
+  background: #E2E8F0 !important;
+}
+.clean-range::-webkit-slider-thumb {
+  width: 14px !important;
+  height: 14px !important;
+  background: var(--mz-ink) !important;
+  border: 2px solid #FFFFFF !important;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28) !important;
+}
+
+/* Tables: airier, calmer, magazine-grade horizontal rules */
+table {
+  font-size: 13px !important;
+}
+table thead tr {
+  border-top: none !important;
+  border-bottom: 1px solid var(--mz-ink) !important;
+}
+table thead th {
+  font-weight: 500 !important;
+  color: var(--mz-muted) !important;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
+}
+table tbody td {
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+}
+table tbody tr {
+  border-color: var(--mz-line) !important;
+}
+table tfoot tr {
+  border-top: 1.5px solid var(--mz-ink) !important;
+}
+
+/* Checklist & Alert rows */
+#tax-checklist > label {
+  border-color: var(--mz-line) !important;
+  border-radius: 8px !important;
+  padding: 12px 14px !important;
+}
+#risk-list > div {
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
+}
+
+/* SVG crisp typography */
+svg text {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons polish */
+button {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+button.bg-\[\#1F3864\],
+#btn-add-sku, #btn-add-item, #btn-gen-po, #btn-gen-tax-brief, #btn-save-sku, #btn-save-item {
+  border-radius: 8px !important;
+  font-weight: 500 !important;
+}
+#btn-reset-all {
+  border-radius: 8px !important;
+  border-color: var(--mz-line) !important;
+}
+
+/* Mobile ergonomics */
+@media (max-width: 767px) {
+  main > header {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  main > div {
+    padding: 20px 16px !important;
+  }
+  #overview-kpis .text-2xl,
+  #inv-kpis .text-2xl,
+  #mat-kpis .text-2xl,
+  #tax-kpis .text-2xl {
+    font-size: 21px !important;
+  }
+}
+
+/* Right slide-over drawer shadow */
+#sku-drawer, #item-drawer {
+  border-left: 1px solid var(--mz-line) !important;
+  box-shadow: -16px 0 40px -16px rgba(15, 23, 42, 0.14);
+}
