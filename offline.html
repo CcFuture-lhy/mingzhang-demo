@@ -88,6 +88,32 @@
             <span>税务与申报备查</span>
           </button>
         </nav>
+
+        <!-- 手机端门店硬开销折叠编辑区（与桌面侧栏双向同步） -->
+        <details class="md:hidden border-t border-[#EAECEF] bg-white px-4 py-2.5 text-xs">
+          <summary class="flex items-center justify-between cursor-pointer font-medium text-[#1F3864]">
+            <span>修改门店房租 / 人工 / 水电 / 面积</span>
+            <span id="fixed-sum-mobile" class="num text-[#6B7280]">¥ 64,800/月</span>
+          </summary>
+          <div class="grid grid-cols-2 gap-2 pt-3 pb-1">
+            <label class="space-y-1">
+              <span class="text-[#6B7280]">房租物业</span>
+              <input id="in-rent-m" type="number" min="0" step="500" value="22000" class="w-full px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827]" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[#6B7280]">员工薪资社保</span>
+              <input id="in-staff-m" type="number" min="0" step="500" value="36000" class="w-full px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827]" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[#6B7280]">水电燃气杂费</span>
+              <input id="in-util-m" type="number" min="0" step="200" value="6800" class="w-full px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827]" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[#6B7280]">经营面积（㎡）</span>
+              <input id="in-area-m" type="number" min="5" step="5" value="85" class="w-full px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827]" />
+            </label>
+          </div>
+        </details>
       </div>
 
       <!-- 侧栏底部：门店月度硬开销实时设定（房租 / 人工 / 水电 / 面积） -->
@@ -714,37 +740,57 @@
         return state.rent + state.staff + state.util;
       }
 
+      function allocIntList(total, weights, sumWeight) {
+        var out = [], used = 0, intTotal = Math.round(total);
+        for (var i = 0; i < weights.length; i++) {
+          if (i === weights.length - 1) {
+            out.push(Math.max(0, intTotal - used));
+          } else {
+            var v = sumWeight > 0 ? Math.round(intTotal * (weights[i] / sumWeight)) : 0;
+            out.push(v);
+            used += v;
+          }
+        }
+        return out;
+      }
+
       function computeAllRows() {
-        var fixedTotal = getFixedTotal();
+        var fixedTotal = Math.round(getFixedTotal());
         var totalRealAll = 0;
         var pre = [];
+        var weights = [];
         for (var i = 0; i < state.items.length; i++) {
           var it = state.items[i];
           var realP = Math.max(0.5, it.listP - it.disc);
-          var listRev = it.listP * it.qty;
-          var discAmt = it.disc * it.qty;
-          var realRev = realP * it.qty;
+          var listRev = Math.round(it.listP * it.qty);
+          var realRev = Math.round(realP * it.qty);
+          var discAmt = listRev - realRev;
           totalRealAll += realRev;
+          weights.push(realRev);
           pre.push({ it: it, idx: i, realP: realP, listRev: listRev, discAmt: discAmt, realRev: realRev });
         }
+
+        // 末项平账：保证 ∑rentAlloc === rent、∑staffAlloc === staff、∑utilAlloc === util、零 1 元尾差
+        var rentList = allocIntList(state.rent, weights, totalRealAll);
+        var staffList = allocIntList(state.staff, weights, totalRealAll);
+        var utilList = allocIntList(state.util, weights, totalRealAll);
 
         var rows = [];
         for (var j = 0; j < pre.length; j++) {
           var p = pre[j];
           var it = p.it;
           var unitMatWithSpoil = it.mat * (1.0 + it.spoilPct / 100.0);
-          var matAmt = unitMatWithSpoil * it.qty;
+          var matAmt = Math.round(unitMatWithSpoil * it.qty);
           var unitCommPkgDeliv = p.realP * (it.commPct / 100.0) + it.pkg + it.deliv;
-          var feeAmt = unitCommPkgDeliv * it.qty + it.promo;
+          var feeAmt = Math.round(unitCommPkgDeliv * it.qty + it.promo);
           var contrib = p.realRev - matAmt - feeAmt;
           var unitContrib = it.qty > 0 ? contrib / it.qty : 0;
           var contribMarginPct = p.realRev > 0 ? (contrib / p.realRev) * 100.0 : 0;
 
-          var share = totalRealAll > 0 ? (p.realRev / totalRealAll) : 0;
-          var rentAlloc = state.rent * share;
-          var staffAlloc = state.staff * share;
-          var utilAlloc = state.util * share;
-          var fixedAlloc = fixedTotal * share;
+          var rentAlloc = rentList[j];
+          var staffAlloc = staffList[j];
+          var utilAlloc = utilList[j];
+          var fixedAlloc = rentAlloc + staffAlloc + utilAlloc;
 
           var netProfit = contrib - fixedAlloc;
           var netMargin = p.realRev > 0 ? (netProfit / p.realRev) * 100.0 : 0;
@@ -935,7 +981,7 @@
         for (var i = 0; i < kpis.length; i++) {
           var k = kpis[i];
           kHtml += ''
-            + '<div class="py-4 px-4 first:pl-0 last:pr-0 space-y-1.5">'
+            + '<div class="py-4 px-3 sm:px-4 space-y-1.5">'
             +   '<div class="text-xs text-[#6B7280]">' + k.label + '</div>'
             +   '<div class="text-2xl font-semibold num tracking-tight" style="color:' + k.col + ';">' + k.val + '</div>'
             +   '<div class="text-xs text-[#6B7280] leading-snug">' + k.sub + '</div>'
@@ -1065,13 +1111,26 @@
         var drillBar = document.getElementById('wf-drill-bar');
         var kNames = { discAmt: '满减与团购让利', matAmt: '食材含损耗', feeAmt: '平台抽佣、包材与配送' };
         if (state.drillCostKey && kNames[state.drillCostKey]) {
-          var top = rows.slice().sort(function (a, b) { return b[state.drillCostKey] - a[state.drillCostKey]; }).slice(0, 2);
-          var txt = top.map(function (x) { return x.name + '（' + fmtYuan(x[state.drillCostKey]) + '）'; }).join('、');
-          drillBar.innerHTML = '<span class="text-[#111827]"><strong>' + kNames[state.drillCostKey] + '</strong>主要集中在：' + esc(txt) + '</span>'
+          var dk = state.drillCostKey;
+          var sorted = rows.slice().sort(function (a, b) { return b[dk] - a[dk]; });
+          var colTotal = agg[dk] || 0;
+          var top = sorted.slice(0, 2);
+          var rest = sorted.slice(2);
+          var restSum = 0;
+          for (var ri = 0; ri < rest.length; ri++) restSum += rest[ri][dk];
+          var parts = top.map(function (x) {
+            var xp = colTotal > 0 ? ((x[dk] / colTotal) * 100).toFixed(1) : '0.0';
+            return esc(x.name) + ' <strong class="num">' + fmtYuan(x[dk]) + '</strong>（' + xp + '%）';
+          });
+          if (rest.length > 0) {
+            var rPct = colTotal > 0 ? ((restSum / colTotal) * 100).toFixed(1) : '0.0';
+            parts.push('其余 ' + rest.length + ' 项合计 <strong class="num">' + fmtYuan(restSum) + '</strong>（' + rPct + '%）');
+          }
+          drillBar.innerHTML = '<div class="text-[#111827] leading-relaxed"><strong>' + kNames[dk] + '</strong> 总计 <strong class="num">' + fmtYuan(colTotal) + '</strong> = ' + parts.join(' + ') + '</div>'
             + '<button id="btn-clear-wf" type="button" class="text-[#1B4F8A] hover:underline cursor-pointer shrink-0">取消选中</button>';
           document.getElementById('btn-clear-wf').addEventListener('click', function () { state.drillCostKey = null; renderAll(); });
         } else {
-          drillBar.innerHTML = '<span class="text-[#525866]">点击「满减团购折 / 食材 / 抽佣包材配」柱子可下钻定位品项；左侧栏可随时改房租、人工、水电和面积。</span>'
+          drillBar.innerHTML = '<span class="text-[#525866]">点击「满减团购折 / 食材 / 抽佣包材配」柱子，可展开完整构成（Top 2 + 其余合计 = 柱面总额）。</span>'
             + '<button id="btn-go-ledger" type="button" class="text-[#1B4F8A] hover:underline cursor-pointer shrink-0">查看品项渠道毛利 →</button>';
           document.getElementById('btn-go-ledger').addEventListener('click', function () { switchNav('ledger'); });
         }
@@ -1338,10 +1397,17 @@
         svg += '</svg>';
         document.getElementById('pricing-curve-wrap').innerHTML = svg;
 
-        document.getElementById('curve-sub').textContent = '低价打折受物理座位/出餐产能封顶，高价引发客流流失 + 生鲜备货报损抬头 + 房租人工刚性摊销，净利与净利率呈双边倒 U 型';
-        document.getElementById('curve-assumptions').innerHTML = '<strong class="text-[#111827]">透明约束假设：</strong>'
-          + '降价增单受物理产能封顶（上限 +65%）；房租/人工/水电摊销 ' + fmtYuan(curRow.fixedAlloc) + '/月不随客流缩减；销量跌落时生鲜日备货报损率同步抬升。'
-          + (curRow.netProfit < 0 && state.simAddonRate === 0 ? ' <strong class="text-[#C04845]">提示：该引流品当前单卖倒贴，可拉动右侧「连带加购率」测算需要多少加购才能扭亏。</strong>' : '');
+        var oe1 = state.simComp === 1 ? 2.5 : (state.simComp === 2 ? 1.9 : 1.3);
+        var oe2 = state.simComp === 1 ? 12.0 : (state.simComp === 2 ? 8.5 : 5.0);
+        var oLabel = state.simComp === 1 ? '社区高敏感' : (state.simComp === 2 ? '常规商圈' : '口碑特色店');
+        document.getElementById('curve-sub').textContent = '经验弹性演示模型：低价受座位产能封顶，高价触发流失 + 生鲜报损抬头 + 房租人工刚性摊销（系数公开如下）';
+        document.getElementById('curve-assumptions').innerHTML = ''
+          + '<div class="space-y-1.5">'
+          +   '<div><strong class="text-[#111827]">模型公式与默认经验系数（' + oLabel + '，非实测回归值）：</strong></div>'
+          +   '<div class="num text-[#374151]">涨价客流倍率 = exp(−' + oe1.toFixed(1) + '·x − ' + oe2.toFixed(1) + '·x²) &nbsp;|&nbsp; 降价产能封顶 = +65% &nbsp;|&nbsp; 报损抬头 = +6.5%×流失率</div>'
+          +   '<div>当前实时引用全店硬开销 <strong class="num text-[#111827]">' + fmtYuan(getFixedTotal()) + '/月</strong>（本品分摊 <strong class="num text-[#111827]">' + fmtYuan(curRow.fixedAlloc) + '</strong>，改房租/人工后立即同步变化）。</div>'
+          +   (curRow.netProfit < 0 && state.simAddonRate === 0 ? '<div class="text-[#C04845] font-medium">提示：该引流品当前单卖倒贴，可拉动右侧「连带加购率」测算需要多少加购才能扭亏。</div>' : '')
+          + '</div>';
 
         var dNet = curRes.net - baseRes.net;
         var dMgn = curRes.margin - baseRes.margin;
@@ -1972,7 +2038,14 @@
             : 'ch-btn px-2.5 py-1 text-xs rounded font-medium text-[#6B7280] hover:text-[#111827] cursor-pointer whitespace-nowrap';
         }
         var fix = getFixedTotal();
-        document.getElementById('fixed-sum-note').textContent = '月固定合计 ' + fmtYuan(fix) + '（' + fmtYuan(fix / 30) + '/天）';
+        document.getElementById('fixed-sum-note').textContent = '月固定合计 ' + fmtYuan(fix) + '（' + fmtYuan(Math.round(fix / 30)) + '/天）';
+        var mobSum = document.getElementById('fixed-sum-mobile');
+        if (mobSum) mobSum.textContent = fmtYuan(fix) + '/月';
+        var syncPairs = [['in-rent-m', state.rent], ['in-staff-m', state.staff], ['in-util-m', state.util], ['in-area-m', state.area]];
+        for (var sp = 0; sp < syncPairs.length; sp++) {
+          var mel = document.getElementById(syncPairs[sp][0]);
+          if (mel && document.activeElement !== mel) mel.value = syncPairs[sp][1];
+        }
 
         var allRows = computeAllRows();
         var filtered = filterRowsByChannel(allRows, state.channel);
@@ -1998,6 +2071,19 @@
       document.getElementById('in-staff').addEventListener('input', function () { state.staff = Math.max(0, parseFloat(this.value) || 0); renderAll(); });
       document.getElementById('in-util').addEventListener('input', function () { state.util = Math.max(0, parseFloat(this.value) || 0); renderAll(); });
       document.getElementById('in-area').addEventListener('input', function () { state.area = Math.max(5, parseFloat(this.value) || 5); renderAll(); });
+      function bindMob(mid, did, key, minVal) {
+        var el = document.getElementById(mid);
+        if (!el) return;
+        el.addEventListener('input', function () {
+          state[key] = Math.max(minVal, parseFloat(this.value) || minVal);
+          document.getElementById(did).value = state[key];
+          renderAll();
+        });
+      }
+      bindMob('in-rent-m', 'in-rent', 'rent', 0);
+      bindMob('in-staff-m', 'in-staff', 'staff', 0);
+      bindMob('in-util-m', 'in-util', 'util', 0);
+      bindMob('in-area-m', 'in-area', 'area', 5);
 
       document.getElementById('btn-reset-all').addEventListener('click', function () {
         state.rent = 22000; state.staff = 36000; state.util = 6800; state.area = 85;
