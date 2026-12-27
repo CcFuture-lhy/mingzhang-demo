@@ -90,6 +90,15 @@
             <span>税务与申报备查</span>
           </button>
         </nav>
+
+        <!-- 手机端固定开销快捷编辑条（与桌面侧栏实时同步） -->
+        <div class="md:hidden px-4 py-2.5 border-t border-[#EAECEF] bg-white flex items-center justify-between gap-2 text-xs">
+          <label for="fixed-monthly-mobile" class="text-[#525866] font-medium whitespace-nowrap">月固定开销（元）</label>
+          <div class="flex items-center gap-2">
+            <input id="fixed-monthly-mobile" type="number" min="0" step="1000" value="36000" class="w-24 px-2 py-1 num rounded border border-[#DCE0E6] bg-white text-[#111827] text-right focus:border-[#1F3864] focus:outline-none" />
+            <span id="fixed-weekly-mobile" class="text-[#868C98] num whitespace-nowrap">7日 ¥ 8,400</span>
+          </div>
+        </div>
       </div>
 
       <!-- 侧栏底部：店铺月固定开销实时设定（真实摊进净利与保本线） -->
@@ -760,18 +769,31 @@
       }
 
       function computeAllRows() {
-        var weeklyFixedTotal = state.fixedMonthly * (7.0 / 30.0);
-        // 先算全店总有效成交，用于按真实营收权重分摊月固定开销
+        var weeklyFixedTotal = Math.round(state.fixedMonthly * (7.0 / 30.0));
+        // 先算全店总有效成交，用于按真实营收权重以整数元精准分摊（杜绝 1 元级尾差）
         var totalValidAll = 0;
         var pre = [];
         for (var i = 0; i < state.skus.length; i++) {
           var s = state.skus[i];
           var r = s.refundRate / 100.0;
-          var gmv = s.orders7d * s.price;
-          var refundAmt = gmv * r;
+          var gmv = Math.round(s.orders7d * s.price);
+          var refundAmt = Math.round(gmv * r);
           var validSales = gmv - refundAmt;
           totalValidAll += validSales;
           pre.push({ s: s, idx: i, gmv: gmv, refundAmt: refundAmt, validSales: validSales });
+        }
+
+        // 末项平账：保证 ∑fixedAlloc 严格等于 weeklyFixedTotal
+        var fixedAllocList = [];
+        var fixedUsed = 0;
+        for (var fi = 0; fi < pre.length; fi++) {
+          if (fi === pre.length - 1) {
+            fixedAllocList.push(Math.max(0, weeklyFixedTotal - fixedUsed));
+          } else {
+            var fa = totalValidAll > 0 ? Math.round(weeklyFixedTotal * (pre[fi].validSales / totalValidAll)) : 0;
+            fixedAllocList.push(fa);
+            fixedUsed += fa;
+          }
         }
 
         var rows = [];
@@ -781,13 +803,13 @@
           var r = s.refundRate / 100.0;
           var f = s.feeRate / 100.0;
           var validOrders = s.orders7d * (1 - r);
-          var cogsAmt = validOrders * s.cogs;
-          var feeAmt = item.validSales * f;
-          var shipAmt = s.orders7d * s.shipOut + (s.orders7d * r) * s.returnLoss;
-          var adAmt = s.adSpend7d;
-          var fixedAlloc = totalValidAll > 0 ? weeklyFixedTotal * (item.validSales / totalValidAll) : 0;
+          var cogsAmt = Math.round(validOrders * s.cogs);
+          var feeAmt = Math.round(item.validSales * f);
+          var shipAmt = Math.round(s.orders7d * s.shipOut + (s.orders7d * r) * s.returnLoss);
+          var adAmt = Math.round(s.adSpend7d);
+          var fixedAlloc = fixedAllocList[j];
 
-          // 贡献净利（未扣固定开销）与实得净利（已摊固定开销）
+          // 全程以整数元闭合：贡献净利 & 实得净利严格零尾差
           var contribProfit = item.validSales - cogsAmt - feeAmt - shipAmt - adAmt;
           var netProfit = contribProfit - fixedAlloc;
           var netMargin = item.gmv > 0 ? (netProfit / item.gmv) * 100.0 : 0;
@@ -1006,7 +1028,7 @@
         for (var i = 0; i < kpis.length; i++) {
           var k = kpis[i];
           kpiHtml += ''
-            + '<div class="py-4 px-4 first:pl-0 last:pr-0 space-y-1.5">'
+            + '<div class="py-4 px-3 sm:px-4 space-y-1.5">'
             +   '<div class="text-xs text-[#6B7280]">' + k.label + '</div>'
             +   '<div class="text-2xl font-semibold num tracking-tight" style="color:' + k.valCol + ';">' + k.val + '</div>'
             +   '<div class="text-xs text-[#6B7280] leading-snug">' + k.sub + '</div>'
@@ -1106,16 +1128,29 @@
         var drillBar = document.getElementById('wf-drill-bar');
         var keyLabels = { cogsAmt: '进货成本', adAmt: '付费投流', refundAmt: '退款流失', shipAmt: '发退运费', feeAmt: '扣点佣金' };
         if (state.drillCostKey && keyLabels[state.drillCostKey]) {
-          var top = rows.slice().sort(function (a, b) { return b[state.drillCostKey] - a[state.drillCostKey]; }).slice(0, 2);
-          var txt = top.map(function (r) { return r.name + '（' + fmtYuan(r[state.drillCostKey]) + '）'; }).join('、');
-          drillBar.innerHTML = '<span class="text-[#111827]"><strong>' + keyLabels[state.drillCostKey] + '</strong>主要集中在：' + esc(txt) + '</span>'
+          var dk = state.drillCostKey;
+          var sorted = rows.slice().sort(function (a, b) { return b[dk] - a[dk]; });
+          var colTotal = agg[dk] || 0;
+          var top = sorted.slice(0, 2);
+          var rest = sorted.slice(2);
+          var restSum = 0;
+          for (var ri = 0; ri < rest.length; ri++) restSum += rest[ri][dk];
+          var parts = top.map(function (r) {
+            var rp = colTotal > 0 ? ((r[dk] / colTotal) * 100).toFixed(1) : '0.0';
+            return esc(r.name) + ' <strong class="num">' + fmtYuan(r[dk]) + '</strong>（' + rp + '%）';
+          });
+          if (rest.length > 0) {
+            var restPct = colTotal > 0 ? ((restSum / colTotal) * 100).toFixed(1) : '0.0';
+            parts.push('其余 ' + rest.length + ' 款合计 <strong class="num">' + fmtYuan(restSum) + '</strong>（' + restPct + '%）');
+          }
+          drillBar.innerHTML = '<div class="text-[#111827] leading-relaxed"><strong>' + keyLabels[dk] + '</strong> 总计 <strong class="num">' + fmtYuan(colTotal) + '</strong> = ' + parts.join(' + ') + '</div>'
             + '<button id="btn-clear-wf" type="button" class="text-[#1B4F8A] hover:underline cursor-pointer shrink-0">取消选中</button>';
           document.getElementById('btn-clear-wf').addEventListener('click', function () {
             state.drillCostKey = null;
             renderAll();
           });
         } else {
-          drillBar.innerHTML = '<span class="text-[#525866]">点击瀑布图任意成本柱，可立即定位占用该项费用最高的前 2 款商品；左侧可实时修改「月固定开销」。</span>'
+          drillBar.innerHTML = '<span class="text-[#525866]">点击瀑布图任意成本柱，可展开该项完整构成（Top 2 + 其余合计 = 柱面总额）。</span>'
             + '<button id="btn-go-ledger" type="button" class="text-[#1B4F8A] hover:underline cursor-pointer shrink-0">查看单品保本 ROI →</button>';
           document.getElementById('btn-go-ledger').addEventListener('click', function () { switchNav('ledger'); });
         }
@@ -1406,12 +1441,17 @@
 
         document.getElementById('pricing-curve-wrap').innerHTML = svg;
 
-        var compLabel = state.simComp === 1 ? '标品强竞争（涨价转化衰减极快）' : (state.simComp === 2 ? '常规竞争' : '强差异化（抗涨价能力较强）');
-        document.getElementById('curve-sub').textContent = '模型机制：涨价过猛 → 转化率非线性塌方 + 获客费上升 + 固定摊销加重 + 预期落差拉高退货率，导致净利与净利率双双拐头向下';
-        document.getElementById('curve-assumptions').innerHTML = '<strong class="text-[#111827]">透明假设（' + compLabel + '）：</strong>'
-          + '同行锚点价 ¥ ' + curRow.s.marketPrice + '；固定分摊 ' + fmtYuan(curRow.fixedAlloc) + '/7 日不随销量缩水；'
-          + '高价导致点击转化下降时，广告总耗存在 55% 刚性底噪，单单获客费随转化率下降抬升。'
-          + (bestPt.net < 0 ? ' <strong class="text-[#C04845]">注意：该商品整条曲线均在 0 线下方，靠调价救不了，必须先压降退货率或关停亏本投流。</strong>' : '');
+        var e1Val = state.simComp === 1 ? 2.65 : (state.simComp === 2 ? 2.05 : 1.35);
+        var e2Val = state.simComp === 1 ? 13.0 : (state.simComp === 2 ? 9.5 : 5.5);
+        var compLabel = state.simComp === 1 ? '标品强竞争' : (state.simComp === 2 ? '常规竞争' : '强差异化');
+        document.getElementById('curve-sub').textContent = '经验弹性演示模型：涨价 → 转化率非线性衰减 + 获客费上升 + 固定摊销加重 + 溢价退货抬头（系数公开如下）';
+        document.getElementById('curve-assumptions').innerHTML = ''
+          + '<div class="space-y-1.5">'
+          +   '<div><strong class="text-[#111827]">模型公式与默认经验系数（' + compLabel + '，非实测回归值）：</strong></div>'
+          +   '<div class="num text-[#374151]">涨价转化倍率 = exp(−' + e1Val.toFixed(2) + '·x − ' + e2Val.toFixed(1) + '·x²) &nbsp;|&nbsp; 退货溢价抬升 = +0.22 × Δ溢价率 &nbsp;|&nbsp; 广告刚性底噪 = 55%</div>'
+          +   '<div>当前引用固定分摊 <strong class="num text-[#111827]">' + fmtYuan(curRow.fixedAlloc) + '</strong>/7 日（随月固定开销实时联动）；同行锚点价 ¥ ' + curRow.s.marketPrice + '。建议后续用自家真实调价测试数据校准系数。</div>'
+          +   (bestPt.net < 0 ? '<div class="text-[#C04845] font-medium">注意：该商品整条曲线均在 0 线下方，靠调价救不了，必须先压降退货率或关停亏本投流。</div>' : '')
+          + '</div>';
 
         // 右侧核心对比指标
         var dNet = curRes.net - baseRes.net;
@@ -2193,7 +2233,11 @@
             : 'ch-btn px-2.5 py-1 text-xs rounded font-medium text-[#6B7280] hover:text-[#111827] cursor-pointer whitespace-nowrap';
         }
 
-        document.getElementById('fixed-weekly-note').textContent = '按 7 日折算摊销 ' + fmtYuan(state.fixedMonthly * (7 / 30));
+        document.getElementById('fixed-weekly-note').textContent = '按 7 日折算摊销 ' + fmtYuan(Math.round(state.fixedMonthly * (7 / 30)));
+        var mobIn = document.getElementById('fixed-monthly-mobile');
+        var mobNote = document.getElementById('fixed-weekly-mobile');
+        if (mobIn && document.activeElement !== mobIn) mobIn.value = state.fixedMonthly;
+        if (mobNote) mobNote.textContent = '7日 ' + fmtYuan(Math.round(state.fixedMonthly * (7 / 30)));
 
         var allRows = computeAllRows();
         var filteredRows = filterRowsByChannel(allRows, state.channel);
@@ -2224,6 +2268,14 @@
         state.fixedMonthly = Math.max(0, parseFloat(this.value) || 0);
         renderAll();
       });
+      var mobFixedInput = document.getElementById('fixed-monthly-mobile');
+      if (mobFixedInput) {
+        mobFixedInput.addEventListener('input', function () {
+          state.fixedMonthly = Math.max(0, parseFloat(this.value) || 0);
+          document.getElementById('fixed-monthly-input').value = state.fixedMonthly;
+          renderAll();
+        });
+      }
 
       document.getElementById('btn-reset-all').addEventListener('click', function () {
         state.skus = defaultSkus();
