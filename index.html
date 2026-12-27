@@ -3,319 +3,472 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>明账 · 商家经营核算与决策台</title>
+  <title>明账 — 商家真实利润核算台</title>
   <link rel="stylesheet" href="./styles.css" />
   <style>
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
+    :root {
+      --mz-ink: #0F172A;
+      --mz-ink-2: #334155;
+      --mz-muted: #64748B;
+      --mz-subtle: #94A3B8;
+      --mz-surface: #F6F7F9;
+      --mz-line: #E6E8EC;
+      --mz-good: #0F766E;
+      --mz-bad: #BE123C;
+    }
+    body {
+      background: #FFFFFF;
+      color: var(--mz-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+    .mz-wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    @media (min-width: 768px) { .mz-wrap { padding: 0 40px; } }
+
+    /* Top bar */
+    .mz-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      border-bottom: 1px solid var(--mz-line);
+    }
+    .mz-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--mz-ink);
+    }
+    .mz-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--mz-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mz-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--mz-muted);
+    }
+    .mz-nav-links a:hover { color: var(--mz-ink); }
+    @media (max-width: 639px) { .mz-nav-links { gap: 14px; font-size: 13px; } }
+
+    /* Hero */
+    .mz-hero {
+      padding: 64px 0 48px;
+      max-width: 720px;
+    }
+    @media (max-width: 639px) { .mz-hero { padding: 40px 0 32px; } }
+    .mz-hero h1 {
+      font-size: clamp(32px, 5vw, 50px);
+      font-weight: 650;
+      line-height: 1.16;
+      letter-spacing: -0.035em;
+      color: var(--mz-ink);
+    }
+    .mz-hero p {
+      margin-top: 20px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--mz-muted);
+      max-width: 580px;
+    }
+    .mz-actions {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
       align-items: center;
     }
-    @media (min-width: 900px) {
-      .hero-grid { grid-template-columns: 1.08fr 0.92fr; gap: 3rem; }
-    }
-    .mini-bar { transition: width 0.25s ease; }
-    .feature-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 1.5rem;
-    }
-    @media (min-width: 768px) {
-      .feature-grid { grid-template-columns: repeat(3, 1fr); gap: 2rem; }
-    }
-    .compare-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .preview-card {
-      background: #FFFFFF;
-      border: 1px solid #DCE0E6;
-      border-radius: 0.5rem;
-      box-shadow: 0 8px 24px -12px rgba(17, 24, 39, 0.12);
-    }
-    .pill-btn-primary {
+    .btn-ink {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
-      padding: 0.625rem 1.25rem;
-      border-radius: 0.375rem;
-      background: #1F3864;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 8px;
+      background: var(--mz-ink);
       color: #FFFFFF;
-      font-size: 0.875rem;
+      font-size: 14px;
       font-weight: 500;
       transition: background-color 150ms ease;
     }
-    .pill-btn-primary:hover { background: #172B4D; }
-    .pill-btn-secondary {
+    .btn-ink:hover { background: #1E293B; }
+    .btn-ghost {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.4rem;
-      padding: 0.625rem 1.25rem;
-      border-radius: 0.375rem;
-      background: #FFFFFF;
-      color: #1F3864;
-      border: 1px solid #DCE0E6;
-      font-size: 0.875rem;
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 8px;
+      background: var(--mz-surface);
+      color: var(--mz-ink);
+      font-size: 14px;
       font-weight: 500;
-      transition: border-color 150ms ease, background-color 150ms ease;
+      transition: background-color 150ms ease;
     }
-    .pill-btn-secondary:hover { border-color: #1F3864; background: #F8F9FB; }
-    .preview-tab {
-      padding: 0.3rem 0.7rem;
-      font-size: 0.75rem;
+    .btn-ghost:hover { background: #ECEFF3; }
+    .mz-trust {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--mz-subtle);
+    }
+
+    /* Full-width Interactive Ledger Stage */
+    .mz-stage {
+      background: var(--mz-surface);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 72px;
+    }
+    @media (min-width: 768px) { .mz-stage { padding: 28px; } }
+    .mz-stage-inner {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 12px 36px -18px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 639px) { .mz-stage-inner { padding: 20px; } }
+    .mz-stage-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--mz-line);
+    }
+    .mz-seg {
+      display: inline-flex;
+      background: var(--mz-surface);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .mz-seg button {
+      padding: 6px 14px;
+      font-size: 13px;
       font-weight: 500;
-      border-radius: 0.25rem;
+      border-radius: 6px;
+      color: var(--mz-muted);
       cursor: pointer;
-      color: #6B7280;
+      transition: all 140ms ease;
     }
-    .preview-tab.active {
+    .mz-seg button.is-active {
       background: #FFFFFF;
-      color: #111827;
-      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.06);
+      color: var(--mz-ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .mz-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--mz-line);
+    }
+    @media (min-width: 768px) { .mz-kpi-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .mz-kpi-label { font-size: 13px; color: var(--mz-muted); }
+    .mz-kpi-val {
+      margin-top: 6px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--mz-ink);
+    }
+    @media (max-width: 639px) { .mz-kpi-val { font-size: 22px; } }
+    .mz-bars {
+      padding-top: 24px;
+      display: grid;
+      gap: 16px;
+    }
+    .mz-bar-line {
+      display: grid;
+      grid-template-columns: 160px 1fr 120px;
+      gap: 16px;
+      align-items: center;
+      font-size: 14px;
+    }
+    @media (max-width: 639px) {
+      .mz-bar-line { grid-template-columns: 1fr auto; gap: 6px 12px; }
+      .mz-bar-track { grid-column: 1 / -1; order: 3; }
+    }
+    .mz-bar-name { color: var(--mz-ink-2); }
+    .mz-bar-track {
+      height: 8px;
+      background: var(--mz-surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .mz-bar-fill { height: 100%; border-radius: 999px; transition: width 260ms ease; }
+    .mz-bar-num { text-align: right; color: var(--mz-ink); font-weight: 500; white-space: nowrap; }
+    .mz-stage-foot {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--mz-line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .mz-insight { color: var(--mz-bad); font-weight: 500; }
+    .mz-enter { color: var(--mz-ink); font-weight: 500; border-bottom: 1px solid var(--mz-ink); padding-bottom: 1px; }
+    .mz-enter:hover { opacity: 0.72; }
+
+    /* Three principles - clean borderless columns */
+    .mz-section {
+      padding: 48px 0;
+      border-top: 1px solid var(--mz-line);
+    }
+    .mz-section-title {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--mz-ink);
+    }
+    .mz-cols-3 {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    @media (min-width: 768px) { .mz-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; } }
+    .mz-col h3 { font-size: 16px; font-weight: 600; color: var(--mz-ink); margin-bottom: 10px; }
+    .mz-col p { font-size: 14px; line-height: 1.7; color: var(--mz-muted); }
+
+    /* Clean comparison table */
+    .mz-table-scroll { margin-top: 28px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .mz-table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 14px; }
+    .mz-table th {
+      text-align: left;
+      padding: 14px 16px 14px 0;
+      font-weight: 500;
+      color: var(--mz-muted);
+      border-bottom: 1px solid var(--mz-ink);
+    }
+    .mz-table td {
+      padding: 16px 16px 16px 0;
+      color: var(--mz-ink-2);
+      border-bottom: 1px solid var(--mz-line);
+      vertical-align: top;
+      line-height: 1.6;
+    }
+    .mz-table td:first-child { color: var(--mz-ink); font-weight: 500; width: 200px; }
+
+    /* Footer */
+    .mz-foot {
+      padding: 28px 0 48px;
+      border-top: 1px solid var(--mz-line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--mz-subtle);
     }
   </style>
 </head>
-<body class="bg-white text-[#111827] antialiased min-h-screen">
-  <!-- 顶部极简导航 -->
-  <div class="border-b border-[#EAECEF] bg-white">
-    <header class="max-w-5xl mx-auto px-5 sm:px-8 py-4 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5">
-        <div class="w-7 h-7 rounded bg-[#1F3864] flex items-center justify-center shrink-0">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+<body>
+  <div class="mz-wrap">
+    <nav class="mz-nav">
+      <div class="mz-brand">
+        <span class="mz-mark" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
             <rect x="2" y="9" width="3" height="5" rx="0.6" fill="#FFFFFF" />
-            <rect x="6.5" y="5" width="3" height="9" rx="0.6" fill="#FFFFFF" opacity="0.82" />
-            <rect x="11" y="2" width="3" height="12" rx="0.6" fill="#FFFFFF" opacity="0.58" />
+            <rect x="6.5" y="5" width="3" height="9" rx="0.6" fill="#FFFFFF" opacity="0.78" />
+            <rect x="11" y="2" width="3" height="12" rx="0.6" fill="#FFFFFF" opacity="0.5" />
           </svg>
-        </div>
-        <span class="text-sm font-semibold tracking-tight text-[#111827]">明账</span>
-        <span class="hidden sm:inline text-xs text-[#868C98]">|</span>
-        <span class="hidden sm:inline text-xs text-[#6B7280]">商家经营核算与决策台</span>
+        </span>
+        <span>明账</span>
       </div>
-
-      <div class="flex items-center gap-4 text-xs font-medium">
-        <a href="./online.html" class="text-[#525866] hover:text-[#111827] transition-colors">线上电商版</a>
-        <a href="./offline.html" class="text-[#525866] hover:text-[#111827] transition-colors">线下门店版</a>
+      <div class="mz-nav-links">
+        <a href="./online.html">线上电商版</a>
+        <a href="./offline.html">线下门店版</a>
       </div>
-    </header>
-  </div>
+    </nav>
 
-  <main class="max-w-5xl mx-auto px-5 sm:px-8">
-    <!-- Hero 区：左侧清晰价值主张 + 右侧真实口径缩略预览 -->
-    <section class="py-10 sm:py-12 hero-grid border-b border-[#EAECEF]">
-      <div class="space-y-5 min-w-0">
-        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-[#EAECEF] bg-[#F8F9FB] text-xs text-[#525866]">
-          <span class="w-1.5 h-1.5 rounded-full bg-[#1D7A56] inline-block"></span>
-          <span>零外链纯前端演算 · 无需注册登录 · 数据不离本机</span>
-        </div>
-
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111827] leading-tight">
-          别只看平台 GMV，<br />把每一单真正落袋的净利算穿。
-        </h1>
-
-        <p class="text-sm text-[#525866] leading-relaxed">
-          「明账」面向中小线上电商与线下实体门店，把退款、运费、平台扣点、付费投流、房租人工与 2026 现行税负摊进同一本透明账本——所有明细加总零误差，所有模型系数公开可调。
-        </p>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="./online.html" class="pill-btn-primary">打开线上电商版 →</a>
-          <a href="./offline.html" class="pill-btn-secondary">打开线下门店版 →</a>
-        </div>
-
-        <div class="pt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs text-[#6B7280]">
-          <span>· 内置可修改示例账本</span>
-          <span>· 支持 CSV 导入导出（Excel 直开）</span>
-          <span>· 手机 / 电脑自适应</span>
-        </div>
+    <section class="mz-hero">
+      <h1>别只看流水，<br />算清真正落袋的利润。</h1>
+      <p>
+        面向线上电商与线下实体门店的经营核算台。把退款、运费、平台抽佣、付费投流、房租人工和 2026 现行税负摊进同一本账里，所有明细加总零误差，所有测算系数公开可调。
+      </p>
+      <div class="mz-actions">
+        <a href="./online.html" class="btn-ink">进入线上电商版</a>
+        <a href="./offline.html" class="btn-ghost">进入线下门店版</a>
       </div>
+      <div class="mz-trust">纯前端本地演算，无需注册登录，经营数据不会上传到任何服务器。</div>
+    </section>
 
-      <!-- 右侧：真实算例动态预览卡（可切换线上/线下口径） -->
-      <div class="preview-card p-5 space-y-4 min-w-0">
-        <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#EAECEF]">
+    <section class="mz-stage" aria-label="示例账本实时预览">
+      <div class="mz-stage-inner">
+        <div class="mz-stage-head">
           <div>
-            <div class="text-xs font-semibold text-[#111827]">示例账本实时穿透预览</div>
-            <div id="pv-sub" class="text-xs text-[#868C98] mt-0.5">近 7 日 · 4 平台 8 款 SKU</div>
+            <div style="font-size:15px;font-weight:600;color:#0F172A;">示例账本穿透预览</div>
+            <div id="pv-sub" style="font-size:13px;color:#64748B;margin-top:3px;">近 7 日滚动，4 个电商平台共 8 款商品</div>
           </div>
-          <div class="inline-flex p-0.5 rounded bg-[#F3F4F6] border border-[#EAECEF]">
-            <button id="pv-tab-on" type="button" class="preview-tab active">线上</button>
-            <button id="pv-tab-off" type="button" class="preview-tab">线下</button>
-          </div>
-        </div>
-
-        <!-- 预览核心数值 -->
-        <div class="grid grid-cols-2 gap-4">
-          <div class="space-y-0.5">
-            <div id="pv-k1-lbl" class="text-xs text-[#6B7280]">前台成交 GMV</div>
-            <div id="pv-k1-val" class="text-xl font-semibold num text-[#111827]">¥ 240,381</div>
-          </div>
-          <div class="space-y-0.5">
-            <div id="pv-k2-lbl" class="text-xs text-[#6B7280]">实得净利润（摊完固定）</div>
-            <div id="pv-k2-val" class="text-xl font-semibold num text-[#1D7A56]">¥ 18,957</div>
+          <div class="mz-seg" role="tablist" aria-label="切换预览版本">
+            <button id="pv-on" type="button" class="is-active" role="tab" aria-selected="true">线上电商版</button>
+            <button id="pv-off" type="button" role="tab" aria-selected="false">线下门店版</button>
           </div>
         </div>
 
-        <!-- 微缩成本占比条 -->
-        <div id="pv-bars" class="space-y-2.5 pt-1 text-xs"></div>
+        <div id="pv-kpis" class="mz-kpi-row"></div>
+        <div id="pv-bars" class="mz-bars"></div>
 
-        <!-- 底部直达洞察 -->
-        <div class="pt-3 border-t border-[#EAECEF] flex items-center justify-between gap-2 text-xs">
-          <span id="pv-note" class="text-[#C04845] font-medium">预警：抖音端 GMV 最高，摊完成本实亏 −¥ 7,987</span>
-          <a id="pv-link" href="./online.html" class="text-[#1B4F8A] hover:underline shrink-0">查看明细 →</a>
+        <div class="mz-stage-foot">
+          <span id="pv-insight" class="mz-insight"></span>
+          <a id="pv-link" href="./online.html" class="mz-enter">进入完整工作台</a>
         </div>
       </div>
     </section>
 
-    <!-- 三大可信度原则 -->
-    <section class="py-10 feature-grid border-b border-[#EAECEF]">
-      <div class="space-y-2">
-        <div class="text-xs font-semibold num text-[#1F3864]">01 · 严丝合缝</div>
-        <h2 class="text-base font-semibold text-[#111827]">明细加总 = 汇总报表，零元差</h2>
-        <p class="text-xs text-[#525866] leading-relaxed">
-          所有渠道汇总、瀑布图成本柱、点击下钻（含「其余 N 款合计」）与固定成本分摊统一走末项平账规则，不留“对不上账”的 1 元尾差或漏项。
-        </p>
-      </div>
-
-      <div class="space-y-2">
-        <div class="text-xs font-semibold num text-[#1F3864]">02 · 拒绝黑箱</div>
-        <h2 class="text-base font-semibold text-[#111827]">假设与弹性系数全部公开可改</h2>
-        <p class="text-xs text-[#525866] leading-relaxed">
-          定价与折扣测算页把经验弹性公式、默认系数来源和刚性成本逻辑直接摊开，支持商家按自家历史调价实测数据微调参数，绝不假装精确预测。
-        </p>
-      </div>
-
-      <div class="space-y-2">
-        <div class="text-xs font-semibold num text-[#1F3864]">03 · 贴合实务</div>
-        <h2 class="text-base font-semibold text-[#111827]">按 2026 现行税制区分月/季/年</h2>
-        <p class="text-xs text-[#525866] leading-relaxed">
-          区分一般纳税人与小规模、餐饮服务 6% 与实体零售 13%，把季 30 万免征、年 500 万红线、个体户 200 万内减半与无票多交税一次算清。
-        </p>
+    <section class="mz-section">
+      <h2 class="mz-section-title">为什么这本账经得起对账</h2>
+      <div class="mz-cols-3">
+        <div class="mz-col">
+          <h3>明细加总严格等于汇总</h3>
+          <p>所有渠道汇总、利润瀑布柱、点击下钻和固定成本分摊统一使用整数元末项平账规则。点击任意成本柱，会完整列出前两项和其余合计，不留 1 元尾差或漏项。</p>
+        </div>
+        <div class="mz-col">
+          <h3>模型假设与系数完全公开</h3>
+          <p>定价与团购折扣测算直接摊开经验弹性公式、默认系数和刚性成本边界，并明确标出非实测回归值，方便商家用自己的真实历史数据校准。</p>
+        </div>
+        <div class="mz-col">
+          <h3>按 2026 现行税制分期核算</h3>
+          <p>区分小规模与一般纳税人、餐饮服务 6% 与实体零售 13%，把月报、季报和年度汇算清缴节点及无票多交税成本一次算清。</p>
+        </div>
       </div>
     </section>
 
-    <!-- 双版本横向对比表 -->
-    <section class="py-10 space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-        <div>
-          <h2 class="text-base font-semibold text-[#111827]">两个版本的核心口径差异</h2>
-          <p class="text-xs text-[#6B7280] mt-0.5">不是一套模板改两个名字——两版从底层会计公式到税务税率全部独立建模</p>
-        </div>
-        <span class="text-xs text-[#868C98]">← 手机端可左右滑动对比</span>
-      </div>
-
-      <div class="compare-wrap">
-        <table class="w-full text-xs border-collapse min-w-[600px]">
+    <section class="mz-section">
+      <h2 class="mz-section-title">两套独立建模的版本</h2>
+      <div class="mz-table-scroll">
+        <table class="mz-table">
           <thead>
-            <tr class="border-t border-b border-[#D5D9E0] text-[#525866]">
-              <th class="py-3 pr-3 text-left font-medium w-48">核算维度</th>
-              <th class="py-3 px-3 text-left font-medium text-[#1F3864]">线上电商版（online.html）</th>
-              <th class="py-3 pl-3 text-left font-medium text-[#1F3864]">线下门店版（offline.html）</th>
+            <tr>
+              <th>核算维度</th>
+              <th>线上电商版</th>
+              <th>线下门店版</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-[#EAECEF] text-[#374151]">
+          <tbody>
             <tr>
-              <td class="py-3 pr-3 font-medium text-[#111827]">适用商家与渠道</td>
-              <td class="py-3 px-3">抖音小店、淘宝天猫、小红书、拼多多</td>
-              <td class="py-3 pl-3">餐饮轻食、实体零售（堂食 / 外卖 / 团购核销）</td>
+              <td>适用业态与渠道</td>
+              <td>抖音小店、淘宝天猫、小红书、拼多多</td>
+              <td>餐饮轻食与实体零售（堂食、外卖、团购核销）</td>
             </tr>
             <tr>
-              <td class="py-3 pr-3 font-medium text-[#111827]">默认周期与固定开销</td>
-              <td class="py-3 px-3">近 7 日滚动 · 月固定办公人工按营收权重分摊</td>
-              <td class="py-3 pl-3">近 30 日月度 · 房租、人工、水电、面积坪效</td>
+              <td>周期与固定开销</td>
+              <td>近 7 日滚动，月固定办公人工按营收权重分摊</td>
+              <td>近 30 日月度，房租、薪资、水电与面积坪效</td>
             </tr>
             <tr>
-              <td class="py-3 pr-3 font-medium text-[#111827]">核心盈亏红线</td>
-              <td class="py-3 px-3">广前毛利率、支付保本 ROI、覆盖固定保本单量</td>
-              <td class="py-3 pl-3">每日保本营业额、房租/人工/食材三条警戒线</td>
+              <td>核心盈亏红线</td>
+              <td>广前毛利率、支付保本 ROI、覆盖固定保本单量</td>
+              <td>每日保本营业额，以及房租、人工、食材三条警戒线</td>
             </tr>
             <tr>
-              <td class="py-3 pr-3 font-medium text-[#111827]">定价与供应链约束</td>
-              <td class="py-3 px-3">倒 U 型价格弹性 + 广告刚性 + 库存周转采购单</td>
-              <td class="py-3 pl-3">座位产能封顶 + 连带加购救亏 + 生鲜保质期封顶</td>
+              <td>定价与供应链约束</td>
+              <td>非线性价格弹性、广告底噪与库存采购单</td>
+              <td>产能封顶、连带加购救亏与保质期防超买采购单</td>
             </tr>
             <tr>
-              <td class="py-3 pr-3 font-medium text-[#111827]">税务核算差异</td>
-              <td class="py-3 px-3">商品零售 13% 销项 + 6% 投流/扣点/运费进项</td>
-              <td class="py-3 pl-3">餐饮服务 6%（农产品 9% 进项）或零售 13% 切换</td>
+              <td>税务核算口径</td>
+              <td>商品零售 13% 销项，搭配 6% 投流佣金运费进项</td>
+              <td>支持餐饮服务 6%（农产品 9% 抵扣）与零售 13% 切换</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <footer class="py-6 border-t border-[#EAECEF] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#868C98]">
-      <span>明账 · 演示版（所有内置数据均为脱敏示例，可随时改写或导出导入 CSV）</span>
-      <span>税务规则依据 2026 年现行延续政策，正式申报以国家电子税务局为准</span>
+    <footer class="mz-foot">
+      <span>明账演示版，内置脱敏示例数据，支持导出和导入标准 CSV 账本。</span>
+      <span>税务测算依据 2026 年现行延续政策，正式申报以国家电子税务局为准。</span>
     </footer>
-  </main>
+  </div>
 
   <script>
     (function () {
-      var data = {
+      var views = {
         on: {
-          sub: '近 7 日 · 4 平台 8 款 SKU（示例）',
-          k1Lbl: '前台成交 GMV',
-          k1Val: '¥ 240,381',
-          k2Lbl: '实得净利润（摊完固定）',
-          k2Val: '¥ 18,957',
-          k2Col: '#1D7A56',
-          note: '预警：抖音端 GMV 最高，摊完成本实亏 −¥ 7,987',
+          sub: '近 7 日滚动，4 个电商平台共 8 款商品（脱敏示例）',
           link: './online.html',
+          insight: '异常提示：抖音端 GMV 排第一，摊完成本后实际亏损 −¥ 7,987',
+          kpis: [
+            { l: '前台成交 GMV', v: '¥ 240,381', c: '#0F172A' },
+            { l: '有效实收（扣退款）', v: '¥ 205,661', c: '#0F172A' },
+            { l: '实得净利润', v: '¥ 18,957', c: '#0F766E' },
+            { l: '支付 ROI / 保本线', v: '4.20 / 2.84', c: '#0F766E' }
+          ],
           bars: [
-            { name: '进货成本', pct: 34.5, amt: '¥ 82,984', col: '#1F3864' },
-            { name: '付费投流', pct: 23.8, amt: '¥ 57,300', col: '#C04845' },
-            { name: '退款流失', pct: 14.4, amt: '¥ 34,720', col: '#C04845' },
-            { name: '发退运费 + 扣点 + 固定摊销', pct: 19.3, amt: '¥ 46,420', col: '#94A3B8' }
+            { n: '进货成本', amt: '¥ 82,984', pct: 34.5, col: '#0F172A' },
+            { n: '付费投流', amt: '¥ 57,300', pct: 23.8, col: '#BE123C' },
+            { n: '退款流失', amt: '¥ 34,720', pct: 14.4, col: '#BE123C' },
+            { n: '运费扣点与固定摊销', amt: '¥ 46,420', pct: 19.3, col: '#94A3B8' }
           ]
         },
         off: {
-          sub: '近 30 日 · 85㎡ 轻食门店（示例）',
-          k1Lbl: '标价总流水',
-          k1Val: '¥ 198,500',
-          k2Lbl: '月实得净利润（扣硬开销）',
-          k2Val: '¥ 21,729',
-          k2Col: '#1D7A56',
-          note: '预警：外卖与 29.9 引流团购扣完硬成本后偏薄/倒贴',
+          sub: '近 30 日月度，85㎡ 轻食门店 8 个品项（脱敏示例）',
           link: './offline.html',
+          insight: '异常提示：外卖主食与 29.9 元团购核销摊完房租人工后倒贴',
+          kpis: [
+            { l: '标价总流水', v: '¥ 198,500', c: '#0F172A' },
+            { l: '月实收营业额', v: '¥ 176,734', c: '#0F172A' },
+            { l: '月实得净利润', v: '¥ 21,729', c: '#0F766E' },
+            { l: '每日保本营业额', v: '¥ 4,412', c: '#0F172A' }
+          ],
           bars: [
-            { name: '食材含报损', pct: 31.7, amt: '¥ 62,958', col: '#1F3864' },
-            { name: '人工 + 房租 + 水电', pct: 32.6, amt: '¥ 64,800', col: '#94A3B8' },
-            { name: '满减团购折 + 抽佣包材配', pct: 24.7, amt: '¥ 49,013', col: '#C04845' }
+            { n: '人工房租与水电', amt: '¥ 64,800', pct: 32.6, col: '#0F172A' },
+            { n: '食材含备货报损', amt: '¥ 62,958', pct: 31.7, col: '#475569' },
+            { n: '满减团购折与抽佣配送', amt: '¥ 49,013', pct: 24.7, col: '#BE123C' }
           ]
         }
       };
 
-      function render(key) {
-        var d = data[key];
+      function show(key) {
+        var d = views[key];
         document.getElementById('pv-sub').textContent = d.sub;
-        document.getElementById('pv-k1-lbl').textContent = d.k1Lbl;
-        document.getElementById('pv-k1-val').textContent = d.k1Val;
-        document.getElementById('pv-k2-lbl').textContent = d.k2Lbl;
-        var k2 = document.getElementById('pv-k2-val');
-        k2.textContent = d.k2Val;
-        k2.style.color = d.k2Col;
-        document.getElementById('pv-note').textContent = d.note;
+        document.getElementById('pv-insight').textContent = d.insight;
         document.getElementById('pv-link').setAttribute('href', d.link);
 
-        var html = '';
-        for (var i = 0; i < d.bars.length; i++) {
-          var b = d.bars[i];
-          html += ''
-            + '<div class="space-y-1">'
-            +   '<div class="flex justify-between text-[#525866]"><span>' + b.name + '</span><span class="num">' + b.amt + '（' + b.pct.toFixed(1) + '%）</span></div>'
-            +   '<div class="w-full h-1.5 rounded-full bg-[#ECEFF3] overflow-hidden"><div class="mini-bar h-full rounded-full" style="width:' + Math.min(100, b.pct * 2.2).toFixed(1) + '%;background:' + b.col + ';"></div></div>'
+        var kHtml = '';
+        for (var i = 0; i < d.kpis.length; i++) {
+          var k = d.kpis[i];
+          kHtml += '<div><div class="mz-kpi-label">' + k.l + '</div><div class="mz-kpi-val tnum" style="color:' + k.c + ';">' + k.v + '</div></div>';
+        }
+        document.getElementById('pv-kpis').innerHTML = kHtml;
+
+        var bHtml = '';
+        for (var j = 0; j < d.bars.length; j++) {
+          var b = d.bars[j];
+          bHtml += '<div class="mz-bar-line">'
+            + '<span class="mz-bar-name">' + b.n + '</span>'
+            + '<div class="mz-bar-track"><div class="mz-bar-fill" style="width:' + Math.min(100, b.pct * 2.4).toFixed(1) + '%;background:' + b.col + ';"></div></div>'
+            + '<span class="mz-bar-num tnum">' + b.amt + ' (' + b.pct.toFixed(1) + '%)</span>'
             + '</div>';
         }
-        document.getElementById('pv-bars').innerHTML = html;
+        document.getElementById('pv-bars').innerHTML = bHtml;
 
-        document.getElementById('pv-tab-on').className = 'preview-tab' + (key === 'on' ? ' active' : '');
-        document.getElementById('pv-tab-off').className = 'preview-tab' + (key === 'off' ? ' active' : '');
+        document.getElementById('pv-on').className = key === 'on' ? 'is-active' : '';
+        document.getElementById('pv-off').className = key === 'off' ? 'is-active' : '';
+        document.getElementById('pv-on').setAttribute('aria-selected', key === 'on' ? 'true' : 'false');
+        document.getElementById('pv-off').setAttribute('aria-selected', key === 'off' ? 'true' : 'false');
       }
 
-      document.getElementById('pv-tab-on').addEventListener('click', function () { render('on'); });
-      document.getElementById('pv-tab-off').addEventListener('click', function () { render('off'); });
-      render('on');
+      document.getElementById('pv-on').addEventListener('click', function () { show('on'); });
+      document.getElementById('pv-off').addEventListener('click', function () { show('off'); });
+      show('on');
     })();
   </script>
 </body>
