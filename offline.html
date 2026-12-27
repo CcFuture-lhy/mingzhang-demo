@@ -61,7 +61,11 @@
             </div>
             <div>
               <div class="text-sm font-semibold text-[#111827] leading-tight tracking-tight">明账 · 线下版</div>
-              <a href="./" class="text-xs text-[#1B4F8A] hover:underline leading-tight mt-0.5 inline-block">← 切换线上电商版</a>
+              <div class="flex items-center gap-2 mt-0.5 text-xs">
+                <a href="./online.html" class="text-[#1B4F8A] hover:underline leading-tight inline-block">切换线上版</a>
+                <span class="text-[#868C98]">|</span>
+                <a href="./" class="text-[#6B7280] hover:text-[#111827] leading-tight inline-block">首页</a>
+              </div>
             </div>
           </div>
           <span class="md:hidden text-xs text-[#6B7280]">月度 30 日口径</span>
@@ -871,6 +875,19 @@
       // ================================================================
       function evalOfflinePricing(row, pricePct, addonRatePct, addonProfit, compMode) {
         var it = row.it;
+        if (pricePct === 0 && addonRatePct === 0) {
+          return {
+            price: row.realP,
+            qty: it.qty,
+            spoilPct: it.spoilPct,
+            rev: row.realRev,
+            addonContrib: 0,
+            fixed: row.fixedAlloc,
+            net: row.netProfit,
+            margin: row.realRev > 0 ? (row.netProfit / row.realRev) * 100.0 : 0,
+            volMult: 1.0
+          };
+        }
         var e1 = compMode === 1 ? 2.5 : (compMode === 2 ? 1.9 : 1.3);
         var e2 = compMode === 1 ? 12.0 : (compMode === 2 ? 8.5 : 5.0);
 
