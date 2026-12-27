@@ -62,7 +62,11 @@
             </div>
             <div>
               <div class="text-sm font-semibold text-[#111827] leading-tight tracking-tight">明账 · 线上版</div>
-              <a href="./" class="text-xs text-[#1B4F8A] hover:underline leading-tight mt-0.5 inline-block">← 切换线下门店版</a>
+              <div class="flex items-center gap-2 mt-0.5 text-xs">
+                <a href="./offline.html" class="text-[#1B4F8A] hover:underline leading-tight inline-block">切换线下版</a>
+                <span class="text-[#868C98]">|</span>
+                <a href="./" class="text-[#6B7280] hover:text-[#111827] leading-tight inline-block">首页</a>
+              </div>
             </div>
           </div>
           <span class="md:hidden text-xs text-[#6B7280]">近 7 日口径</span>
@@ -895,6 +899,21 @@
       // ================================================================
       function evalPricingScenario(row, pricePct, refundCut, adPct, compMode) {
         var s = row.s;
+        if (pricePct === 0 && refundCut === 0 && adPct === 0) {
+          return {
+            price: s.price,
+            orders: s.orders7d,
+            refundPct: s.refundRate,
+            gmv: row.gmv,
+            ad: row.adAmt,
+            fixed: row.fixedAlloc,
+            net: row.netProfit,
+            margin: row.gmv > 0 ? (row.netProfit / row.gmv) * 100.0 : 0,
+            roi: row.adAmt > 0 ? (row.gmv / row.adAmt) : Infinity,
+            cac: s.orders7d > 0 ? (row.adAmt / s.orders7d) : 0,
+            cvrMult: 1.0
+          };
+        }
         var e1 = compMode === 1 ? 2.65 : (compMode === 2 ? 2.05 : 1.35);
         var e2 = compMode === 1 ? 13.0 : (compMode === 2 ? 9.5 : 5.5);
 
