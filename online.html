@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>明账 · 线上商家经营核算台</title>
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./theme-pro.css" />
   <style>
     html, body {
       margin: 0;
@@ -1085,9 +1086,9 @@
           var bh = Math.max(2.5, botY - topY);
 
           var fill = '#CBD5E1';
-          if (b.kind === 'total') fill = '#1F3864';
-          else if (b.kind === 'result') fill = b.val >= 0 ? '#1D7A56' : '#C04845';
-          else if (b.key === 'adAmt' || b.key === 'refundAmt') fill = '#C04845';
+          if (b.kind === 'total') fill = '#0F172A';
+          else if (b.kind === 'result') fill = b.val >= 0 ? '#0F766E' : '#BE123C';
+          else if (b.key === 'adAmt' || b.key === 'refundAmt') fill = '#BE123C';
 
           var isSel = state.drillCostKey === b.key;
           var dim = (state.drillCostKey && !isSel && b.kind === 'cost') ? '0.42' : '1';
@@ -1103,7 +1104,7 @@
           svg += '<rect x="' + x.toFixed(1) + '" y="' + topY.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2.5" fill="' + fill + '"' + (isSel ? ' stroke="#111827" stroke-width="1.5"' : '') + ' />';
 
           var lblY = (b.kind === 'result' && b.val < 0) ? (botY + 15) : (topY - 7);
-          var lblCol = b.kind === 'result' ? (b.val >= 0 ? '#1D7A56' : '#C04845') : '#111827';
+          var lblCol = b.kind === 'result' ? (b.val >= 0 ? '#0F766E' : '#BE123C') : '#0F172A';
           svg += '<text x="' + cx.toFixed(1) + '" y="' + lblY.toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="' + (b.kind !== 'cost' ? '600' : '500') + '" fill="' + lblCol + '" class="num">' + fmtInt(b.val) + '</text>';
           svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-size="12" fill="#374151">' + b.label + '</text>';
 
